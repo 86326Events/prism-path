@@ -210,7 +210,7 @@ nav .links a:hover{color:var(--ink)}
 <section id="words" class="wrap">
   <div class="card wcard">
     <h2>In your own words</h2>
-    <p class="muted">A quiet space to reflect. Finish whichever sentences call to you and skip the rest. There's no reading attached, just the power of putting your truth into words.</p>
+    <p class="muted">A quiet space to reflect. Every sentence is optional: finish only the ones that call to you. There's no reading attached, just the power of putting your truth into words.</p>
     <form id="wordsForm" novalidate>
       <div class="wgrid" id="wordsBody"></div>
       <div class="row2"><div><label for="wEmail">Email (optional)</label><input id="wEmail" type="email" autocomplete="email" placeholder="Add it to keep your reflections with your name"></div></div>
@@ -1394,7 +1394,7 @@ function renderReading(R, sg){
 /* ---------- Ask a question ---------- */
 /* ---------- In your own words (standalone) ---------- */
 $("wordsBody").innerHTML = STEPS.filter(s => s.blanks).map(s => `<div class="bgroup"><h4><span class="glyph">${s.glyph}${VS}</span> ${esc(s.name)}</h4>
-  ${s.blanks.map((b,i) => `<label class="blank" for="w_${s.key}_${i}"><span>${esc(b)}…</span><textarea id="w_${s.key}_${i}" rows="2" data-w placeholder="finish the sentence"></textarea></label>`).join("")}</div>`).join("");
+  ${s.blanks.map((b,i) => `<label class="blank" for="w_${s.key}_${i}"><span>${esc(b)}…</span><textarea id="w_${s.key}_${i}" rows="2" data-w placeholder="optional"></textarea></label>`).join("")}</div>`).join("");
 document.querySelectorAll("[data-w]").forEach(el => el.addEventListener("input", () => { state.words[el.id] = el.value; snap(); }));
 function wordsText(){
   return STEPS.filter(s => s.blanks).flatMap(s => s.blanks.map((b,i) => { const v = ($("w_" + s.key + "_" + i).value || "").trim(); return v ? `${b} ${v}` : ""; })).filter(Boolean).join("\n");
@@ -1402,15 +1402,15 @@ function wordsText(){
 $("wordsForm").addEventListener("submit", async e => {
   e.preventDefault();
   const txt = wordsText(), em = $("wEmail").value.trim();
-  if(!txt) return $("wErr").textContent = "Finish at least one sentence first.";
   if(em && !validEmail(em)) return $("wErr").textContent = "That email doesn't look quite right. Fix it or leave it empty.";
   $("wErr").textContent = ""; $("wSave").disabled = true;
-  await saveRecord("words", {email:em, name:"", input:"In your own words", output:txt});
+  if(txt) await saveRecord("words", {email:em, name:"", input:"In your own words", output:txt});
   $("wSave").disabled = false; $("wThanks").hidden = false;
+  $("wThanks").textContent = txt ? "Thank you for your honesty. Your words are saved. Come back anytime to write again; naming your truth is a healing practice of its own." : "Every sentence here is optional. Come back whenever you're ready to write; this space will be waiting for you.";
 });
 $("wCopy").onclick = async () => {
   const txt = wordsText();
-  if(!txt) return $("wErr").textContent = "Finish at least one sentence first.";
+  if(!txt){ $("wCopy").textContent = "Nothing to copy yet"; return; }
   try{ await navigator.clipboard.writeText(txt); $("wCopy").textContent = "Copied ✓"; }catch{ $("wCopy").textContent = "Copy isn't available here"; }
 };
 
