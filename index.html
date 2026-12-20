@@ -1142,9 +1142,9 @@ function renderStep(which = "j"){
       const x = ELX[SS.dom], E = ELEMS[SS.dom], L = ELX[SS.low];
       const themes = [["What lights you up", [...chipsOf("recreation"), ...chipsOf("create")]], ["What you value most", chipsOf("values")], ["What you're calling in", [...chipsOf("aspirations"), ...chipsOf("connection")]], ["What you're ready to release", chipsOf("release")]].filter(([,a]) => a.length);
       body.innerHTML = guide + `<div class="soul pop"><span class="xbig glyph" style="background:${E.c}">${E.g}</span>
-        <div><p class="small muted" style="margin:0">Your soul signature</p><h3>A ${lower(SS.dom)} soul, ${esc(x.nick.toLowerCase())}</h3><p class="xvibe" style="margin:4px 0 0">${esc(x.vibe)}</p></div></div>
+        <div><p class="small muted" style="margin:0">Your soul signature</p><h3>${SS.dom === "Air" ? "An" : "A"} ${lower(SS.dom)} soul, ${esc(x.nick.toLowerCase())}</h3><p class="xvibe" style="margin:4px 0 0">${esc(x.vibe)}</p></div></div>
         <div class="gbars soulbars">${["Fire","Earth","Air","Water"].map(k => `<div><span>${k}</span><b style="width:${Math.max(SS.pct[k],2)}%;background:${ELEMS[k].c}"></b><em>${SS.pct[k]}%</em></div>`).join("")}</div>
-        <div class="xfacts" style="margin-top:14px"><div><small>Spirit animals</small>${esc(x.animal)}</div><div><small>Soul colors</small>${esc(x.colors)}</div><div><small>Your season</small>${esc(x.season)}</div><div><small>Energy center</small>${esc(x.chakra)}</div></div>
+        <div class="xfacts" style="margin-top:14px">${[["Spirit animals",x.animal],["Soul colors",x.colors],["Your season",x.season],["Energy center",x.chakra],["Sacred direction",x.dir],["Power time of day",x.time],["Tarot suit",x.tarot],["Guiding sense",x.sense],["Sacred shape",ELX2[SS.dom].shape],["Moon phase",ELX2[SS.dom].moon],["Healing crystals",ELX2[SS.dom].crystal],["Sacred metal",ELX2[SS.dom].metal],["Sacred plants",ELX2[SS.dom].plant],["Soul scents",ELX2[SS.dom].scent],["Soul sounds",x.music],["Nourishing foods",x.foods]].map(([k,v]) => `<div><small>${k}</small>${esc(v)}</div>`).join("")}</div>
         ${themes.map(([h,a]) => `<p><b>${h}:</b> ${esc(andList(a.slice(0,4)).toLowerCase())}</p>`).join("")}
         <div class="xgoal"><h4>Your growth element: ${SS.low}</h4><p>Your taps hold the least ${lower(SS.low)} energy, ${esc(L.nick.toLowerCase())}. Inviting a little more of it will bring balance. ${esc(L.play)}</p></div>
         <p><button type="button" class="btn ghost" id="soulMore">Explore ${SS.dom}'s connections</button></p>`;
@@ -1575,6 +1575,13 @@ function scopeHtml(name, gift){
 }
 const careersHtml = list => `<h4>Suggested careers</h4><div class="careers">${list.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
 
+/* ---------- Extra correspondences for the soul signature ---------- */
+const ELX2 = {
+  Fire:{shape:"Tetrahedron (pyramid)", moon:"Full Moon", crystal:"Carnelian and sunstone", metal:"Gold", plant:"Sunflower and basil", scent:"Cinnamon and ginger"},
+  Earth:{shape:"Cube", moon:"New Moon", crystal:"Smoky quartz and jade", metal:"Copper", plant:"Oak and sage", scent:"Cedarwood and patchouli"},
+  Air:{shape:"Octahedron", moon:"Waxing crescent", crystal:"Clear quartz and fluorite", metal:"Tin", plant:"Aspen and lavender", scent:"Peppermint and eucalyptus"},
+  Water:{shape:"Icosahedron", moon:"Waning Moon", crystal:"Moonstone and aquamarine", metal:"Silver", plant:"Willow and lotus", scent:"Jasmine and ylang-ylang"}
+};
 /* ---------- Spirit web explorer ---------- */
 const ELX = {
   Fire:{nick:"The Spark", season:"Summer", dir:"South", time:"High noon", tarot:"Wands", chakra:"Solar plexus", colors:"Gold, red, orange", animal:"Phoenix and lion", sense:"Sight", arch:"spark", friend:"Air", growth:"Water",
