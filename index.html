@@ -37,8 +37,8 @@ nav{position:sticky;top:0;z-index:20;background:light-dark(rgba(247,242,252,.8),
 nav .wrap{display:flex;align-items:center;gap:18px;min-height:62px;flex-wrap:wrap}
 .logo{font:600 26px "Cormorant Garamond",serif;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
 .logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff,#ff8fb1)}
-nav .links{display:flex;gap:16px;margin-left:auto;overflow-x:auto}
-nav .links a{color:var(--soft);text-decoration:none;font-weight:600;white-space:nowrap;padding:10px 0}
+nav .links{display:flex;gap:6px 18px;margin-left:auto;overflow-x:auto}
+nav .links a{color:var(--soft);text-decoration:none;font-weight:600;white-space:nowrap;padding:10px 2px;flex:none}
 nav .links a:hover{color:var(--ink)}
 </style>
 <nav><div class="wrap">
@@ -138,6 +138,7 @@ nav .links a:hover{color:var(--ink)}
 .dmsg{font-size:18px}
 .soul{display:flex;gap:16px;align-items:center;margin-bottom:12px}.soul h3{margin:0;font-size:30px}
 .soulbars div{grid-template-columns:70px minmax(0,1fr) 44px}.soulbars em{font-style:normal;font-weight:700;font-size:13px;text-align:right}
+.qtaps{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
 .spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
@@ -953,7 +954,7 @@ const STEPS = [
  {key:"light", name:"Your light", type:"pick", title:"Which color of light feels like you today?", hint:"Each color of the rainbow flag carries a meaning."},
  {key:"game", name:"Spiritual Select"},
  {key:"quick", name:"Your quick reading"},
- {key:"strengths", name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
+ {key:"strengths", skip:true, name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
   chips:["Empathy","Creativity","Resilience","Humor","Leadership","Loyalty","Intuition","Hard work","Curiosity","Adaptability"],
   blanks:["I feel most capable when","People come to me for"]},
  {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
@@ -1080,13 +1081,14 @@ function guideLine(key){
 
 function renderStep(){
   const st = STEPS[state.step], body = $("stepBody"), deep = state.step > QUICK_LAST;
-  const n = deep ? state.step - QUICK_LAST : state.step + 1, of = deep ? STEPS.length - QUICK_LAST - 1 : QUICK_LAST + 1;
+  const deepSteps = STEPS.slice(QUICK_LAST + 1).filter(s => !s.skip);
+  const n = deep ? deepSteps.indexOf(st) + 1 : state.step + 1, of = deep ? deepSteps.length : QUICK_LAST + 1;
   $("stepName").textContent = st.name;
   $("stepCount").textContent = `${deep ? "Deeper reading" : "Quick reading"} · ${n} of ${of}`;
   $("progBar").style.width = (deep ? (n / of) : (state.step / QUICK_LAST)) * 100 + "%";
   $("backBtn").style.visibility = state.step ? "visible" : "hidden";
   $("restartBtn").hidden = !state.step;
-  $("nextBtn").textContent = st.key === "quick" ? "Continue to my full reading" : st.key === "finish" ? "Create my full reading" : "Continue";
+  $("nextBtn").textContent = st.key === "quick" ? "Continue" : st.key === "finish" ? "Create my full reading" : "Continue";
   $("nextBtn").hidden = st.key === "game";
   $("jerr").textContent = "";
   const guide = `<div class="guide"><span class="gorb" aria-hidden="true"></span><p>${esc(guideLine(st.key))}</p></div>`;
@@ -1105,7 +1107,14 @@ function renderStep(){
     body.innerHTML = guide + `<div id="gameHost"></div>`;
     renderGame($("gameHost"));
   } else if(st.key === "quick"){
-    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> A few more taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
+    const sg = STEPS.find(s => s.key === "strengths"), sa = state.ans.strengths;
+    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="qtaps"><div class="steptitle"><span class="glyph">${sg.glyph}${VS}</span><h3>Let's go deeper: your strengths</h3></div>
+      <p class="muted" style="margin:0">A few more taps reveal your soul signature and unlock your full reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns. Start here: what already shines in you?</p>
+      <label>Tap any that feel true</label><div class="chips">${sg.chips.map(c => `<button type="button" class="chip" aria-pressed="${sa.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`;
+    body.querySelectorAll(".qtaps .chip").forEach(b => b.onclick = () => {
+      const c = b.dataset.c, on = sa.chips.includes(c);
+      sa.chips = on ? sa.chips.filter(x => x !== c) : [...sa.chips, c]; b.setAttribute("aria-pressed", !on); if(!on) sparkle(b); snap();
+    });
     const dg = body.querySelector(".dread .garch"); if(dg) sparkle(dg);
   } else if(st.key === "about"){
     const p = state.profile;
@@ -1187,7 +1196,8 @@ $("restartBtn").onclick = () => {
   STEPS.forEach(s => { if(s.chips) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; });
   $("readingSec").hidden = true; goTo(0);
 };
-$("backBtn").onclick = () => { if(state.step) goTo(state.step - 1); };
+const stepFrom = (i, d) => { do { i += d; } while(STEPS[i] && STEPS[i].skip); return Math.max(0, i); };
+$("backBtn").onclick = () => { if(state.step) goTo(stepFrom(state.step, -1)); };
 $("jform").addEventListener("submit", e => {
   e.preventDefault();
   const st = STEPS[state.step];
@@ -1212,7 +1222,7 @@ $("jform").addEventListener("submit", e => {
     if(!$("fName").value) $("fName").value = state.profile.name;
     return generate();
   }
-  goTo(state.step + 1);
+  goTo(stepFrom(state.step, 1));
 });
 
 /* ---------- Claude & database ---------- */
