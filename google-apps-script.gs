@@ -1,9 +1,4 @@
-/**
- * Prism Path log: saves readings, questions and follow-up requests to this Google Sheet.
- * Setup: Extensions → Apps Script → paste this → Deploy → New deployment → Web app
- *        Execute as: Me · Who has access: Anyone → Deploy → copy the /exec address.
- */
-const NOTIFY_EMAIL = "bastinad@gmail.com"; // emailed for each follow-up request; set to "" to turn off
+const NOTIFY_EMAIL = "bastinad@gmail.com";
 
 const SHEETS = {reading: "Readings", question: "Questions", followup: "Follow-ups"};
 const COLS = {
@@ -11,38 +6,43 @@ const COLS = {
   question: ["Received", "Email", "Name", "Question", "Answer"],
   followup: ["Received", "Email", "Name", "What they want to talk about", "Phone", "Best times", "Sign"]
 };
+const FIELDS = {
+  reading:  ["email", "name", "pronouns", "sign", "source", "input", "output"],
+  question: ["email", "name", "input", "output"],
+  followup: ["email", "name", "topic", "phone", "times", "sign"]
+};
+
+function clean(v) {
+  v = String(v == null ? "" : v).slice(0, 45000);
+  return "=+-@".indexOf(v.charAt(0)) >= 0 ? "'" + v : v;
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const d = JSON.parse(e.postData.contents);
-    const kind = SHEETS[d.kind] ? d.kind : "question";
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sh = ss.getSheetByName(SHEETS[kind]);
-    if (!sh) {
-      sh = ss.insertSheet(SHEETS[kind]);
-      sh.appendRow(COLS[kind]);
-      sh.setFrozenRows(1);
-      sh.getRange(1, 1, 1, COLS[kind].length).setFontWeight("bold");
+    const info = JSON.parse(e["postData"]["contents"]);
+    const kind = SHEETS[info["kind"]] ? info["kind"] : "question";
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = book.getSheetByName(SHEETS[kind]);
+    if (!sheet) {
+      sheet = book.insertSheet(SHEETS[kind]);
+      sheet.appendRow(COLS[kind]);
+      sheet.setFrozenRows(1);
+      sheet.getRange(1, 1, 1, COLS[kind].length).setFontWeight("bold");
     }
-    // keep cells under Google's size limit and stop text being read as a formula
-    const clean = v => { v = String(v ?? "").slice(0, 45000); return /^[=+\-@]/.test(v) ? "'" + v : v; };
-    const rows = {
-      reading:  [d.email, d.name, d.pronouns, d.sign, d.source, d.input, d.output],
-      question: [d.email, d.name, d.input, d.output],
-      followup: [d.email, d.name, d.topic, d.phone, d.times, d.sign]
-    };
-    sh.appendRow([new Date(d.at || Date.now()), ...rows[kind].map(clean)]);
-
+    const row = [new Date()];
+    FIELDS[kind].forEach(function (f) { row.push(clean(info[f])); });
+    sheet.appendRow(row);
     if (kind === "followup" && NOTIFY_EMAIL) {
-      MailApp.sendEmail(NOTIFY_EMAIL, "Prism Path follow-up request from " + clean(d.email),
-        "Name: " + clean(d.name) + "\nEmail: " + clean(d.email) + "\nPhone: " + clean(d.phone) +
-        "\nBest times: " + clean(d.times) + "\n\nWhat they want to talk about:\n" + clean(d.topic));
+      MailApp.sendEmail(NOTIFY_EMAIL, "Prism Path follow-up request from " + clean(info["email"]),
+        "Name: " + clean(info["name"]) + "\nEmail: " + clean(info["email"]) +
+        "\nPhone: " + clean(info["phone"]) + "\nBest times: " + clean(info["times"]) +
+        "\n\nWhat they want to talk about:\n" + clean(info["topic"]));
     }
-    return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput('{"ok":true}');
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ok: false, error: String(err)})).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput('{"ok":false}');
   } finally {
     lock.releaseLock();
   }
