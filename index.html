@@ -74,7 +74,8 @@ nav .links a:hover{color:var(--ink)}
 .jcard{padding:clamp(20px,4vw,40px);max-width:860px;margin:0 auto}
 .prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}
 .prog b{display:block;height:100%;background:var(--spec);width:0;transition:width .4s}
-.steplabel{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:600}
+.steplabel{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--soft);font-weight:600}
+.restart{background:none;border:0;color:var(--sky);font:700 14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 15px;font:600 15px "Nunito Sans",sans-serif;cursor:pointer;min-height:42px}
 .chip[aria-pressed=true]{background:var(--spec);color:#1d1638;border-color:transparent}
@@ -142,7 +143,7 @@ nav .links a:hover{color:var(--ink)}
   <h2 style="text-align:center">Your reflection journey</h2>
   <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Tap three pictures and play a quick spirit game for an instant reading. Then, if you like, go deeper with a few taps and fill-in-the-blank sentences for your full reading.</p>
   <div class="card jcard">
-    <div class="steplabel"><span id="stepName">Your scene</span><span id="stepCount">Quick reading · 1 of 5</span></div>
+    <div class="steplabel"><span id="stepName">Your scene</span><span><button type="button" class="restart" id="restartBtn" hidden>Start over</button> <span id="stepCount">Quick reading · 1 of 5</span></span></div>
     <div class="prog"><b id="progBar"></b></div>
     <form id="jform" novalidate>
       <div id="stepBody"></div>
@@ -1049,6 +1050,7 @@ function renderStep(){
   $("stepCount").textContent = `${deep ? "Deeper reading" : "Quick reading"} · ${n} of ${of}`;
   $("progBar").style.width = (deep ? (n / of) : (state.step / QUICK_LAST)) * 100 + "%";
   $("backBtn").style.visibility = state.step ? "visible" : "hidden";
+  $("restartBtn").hidden = !state.step;
   $("nextBtn").textContent = st.key === "quick" ? "Continue to my full reading" : st.key === "finish" ? "Create my full reading" : "Continue";
   $("nextBtn").hidden = st.key === "game";
   $("jerr").textContent = "";
@@ -1127,6 +1129,12 @@ function sparkle(target){
 }
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 const goTo = n => { state.step = n; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"}); };
+$("restartBtn").onclick = () => {
+  const words = state.words;
+  state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
+  STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
+  $("readingSec").hidden = true; goTo(0);
+};
 $("backBtn").onclick = () => { if(state.step) goTo(state.step - 1); };
 $("jform").addEventListener("submit", e => {
   e.preventDefault();
