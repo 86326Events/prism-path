@@ -203,7 +203,7 @@ nav .links a:hover{color:var(--ink)}
 .askgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
 .askcard{padding:clamp(20px,3.5vw,34px)}
 .answer{white-space:pre-wrap;font-size:17px;min-height:3em}
-.prompts{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 0 4px}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .qlink{background:none;border:0;padding:8px 0;min-height:44px;color:var(--sky);font:700 16.5px "Nunito Sans",sans-serif;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .qlink:hover{color:var(--acc)}
 @media(max-width:800px){.askgrid{grid-template-columns:1fr}}
@@ -1371,8 +1371,8 @@ function openFaq(i, btn){
   $("faqAsk").onclick = () => { xClose(); $("askQ").value = `About "${f.q}": `; $("askQ").focus(); };
   $("xClose").focus();
 }
-$("askPrompts").innerHTML = `<p class="small muted" style="margin:0 0 4px;width:100%">Popular questions, answered in depth:</p>` + FAQ.map((f,i) => `<button type="button" class="qlink" data-i="${i}">${esc(f.q)} <span aria-hidden="true">→</span></button>`).join("");
-$("askPrompts").querySelectorAll(".qlink").forEach(b => b.onclick = () => openFaq(+b.dataset.i, b));
+$("askPrompts").innerHTML = FAQ.map((f,i) => `<button type="button" class="chip" data-i="${i}">${esc(f.q)}</button>`).join("");
+$("askPrompts").querySelectorAll(".chip").forEach(b => b.onclick = () => openFaq(+b.dataset.i, b));
 try{ const e = localStorage.getItem("pp_email"); if(e){ $("askEmail").value = e; $("fEmail").value = e; } }catch{}
 $("askForm").addEventListener("submit", async e => {
   e.preventDefault();
