@@ -203,7 +203,9 @@ nav .links a:hover{color:var(--ink)}
 .askgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
 .askcard{padding:clamp(20px,3.5vw,34px)}
 .answer{white-space:pre-wrap;font-size:17px;min-height:3em}
-.prompts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.prompts{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 0 4px}
+.qlink{background:none;border:0;padding:8px 0;min-height:44px;color:var(--sky);font:700 16.5px "Nunito Sans",sans-serif;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.qlink:hover{color:var(--acc)}
 @media(max-width:800px){.askgrid{grid-template-columns:1fr}}
 </style>
 <section id="ask" class="wrap">
@@ -1316,9 +1318,61 @@ function renderReading(R, sg){
 }
 
 /* ---------- Ask a question ---------- */
-const PROMPTS = ["How do I start meditating?","Which crystal helps with focus?","How can I calm anxiety naturally?","What does my sign say about love?","How do I build self-confidence?"];
-$("askPrompts").innerHTML = PROMPTS.map(q => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
-$("askPrompts").querySelectorAll(".chip").forEach(b => b.onclick = () => { $("askQ").value = b.dataset.q; $("askQ").focus(); });
+/* ---------- Suggested questions: in-depth answers ---------- */
+const FAQ = [
+ {q:"How do I start meditating?", lead:"Start small, choose one anchor for attention, and treat wandering as the practice itself rather than a failure.",
+  sections:[
+   {h:"What meditation actually trains", p:"Most contemplative traditions and the psychological research converge on a few trainable capacities: sustained attention, meta-awareness (noticing that the mind has wandered), and a non-reactive, accepting stance toward experience. Each time you notice distraction and return to your anchor, you complete one repetition, much like a muscle contraction. A wandering mind is not evidence that you are 'bad at meditating'; it is the material the practice works with."},
+   {h:"A four-week starter protocol", list:["Week 1: five minutes daily, same time and place. Anchor on the sensation of breath at the nostrils or belly. Count breaths 1 to 10, then restart.","Week 2: eight to ten minutes. Drop the counting and simply note 'thinking' when the mind drifts, then return.","Week 3: add a short body scan, moving attention slowly from feet to head and noticing sensation without trying to change it.","Week 4: try open monitoring for the last few minutes, resting in awareness of whatever arises: sounds, sensations, thoughts.","Consistency matters more than duration: ten minutes daily generally outperforms an hour once a week."]},
+   {h:"What the evidence supports", p:"Mindfulness-Based Stress Reduction (MBSR), developed by Jon Kabat-Zinn in 1979, is the most studied secular program. A 2014 meta-analysis in JAMA Internal Medicine (Goyal and colleagues) found moderate evidence that mindfulness programs improve anxiety, depression and pain, with effects comparable to some other active treatments but not consistently superior to them. Effects are real but modest, and benefits grow with regular practice."},
+   {h:"Common obstacles", p:"Sleepiness suggests practicing upright or with eyes slightly open. Restlessness responds well to walking meditation. People with a history of trauma sometimes find inward-focused practice distressing; trauma-sensitive approaches (eyes open, external anchors such as sounds, shorter sessions, freedom to stop) are recommended, ideally with a qualified teacher."}],
+  sources:["Kabat-Zinn, J. (1990). Full Catastrophe Living.","Goyal, M. et al. (2014). Meditation programs for psychological stress and well-being. JAMA Internal Medicine.","Treleaven, D. (2018). Trauma-Sensitive Mindfulness."]},
+ {q:"Which crystal helps with focus?", lead:"Fluorite, clear quartz and tiger's eye are the traditional choices, but their benefit comes from how you use them as anchors for intention and attention, not from measurable energy.",
+  sections:[
+   {h:"Traditional associations", list:["Fluorite: called the 'genius stone' in modern crystal practice, associated with mental order and clearing confusion.","Clear quartz: regarded as an amplifier of intention and clarity.","Tiger's eye: associated with grounded confidence and steady will.","Hematite: used for grounding a scattered or anxious mind."]},
+   {h:"What the research says, honestly", p:"There is no scientific evidence that crystals emit energy that changes cognition. In a well-known study led by psychologist Christopher French at Goldsmiths, University of London, participants who held imitation crystals reported the same sensations and effects as those holding genuine ones, and expectation strongly predicted what people felt. This points to expectancy (placebo) effects and suggestion rather than properties of the stones."},
+   {h:"Why they can still help", p:"Expectancy effects are not 'nothing'; belief and ritual can meaningfully shift attention, mood and motivation. A crystal can work as a cue in a habit loop (cue, routine, reward) and as a tactile anchor that brings attention back to the present, similar to a meditation bead. Used this way, it is an honest, symbolic tool."},
+   {h:"A focus ritual that combines both", list:["Before deep work, hold the stone and name one task and one reason it matters.","Place it in view; each time you notice it, check whether you are still on task.","Pair it with evidence-based methods: single-tasking, 25-to-50-minute work blocks with short breaks, and silencing notifications.","At the end, touch the stone and note one thing you completed, reinforcing the habit."]}],
+  sources:["French, C. & Williams, L. (2001). Crystal clear: paranormal powers, placebo or priming? Presented at the British Psychological Society Centenary Conference.","Clear, J. (2018). Atomic Habits.","Kirsch, I. (1985). Response expectancy as a determinant of experience and behavior. American Psychologist."]},
+ {q:"How can I calm anxiety naturally?", lead:"The best-supported natural approaches regulate the body directly (breath, movement, sleep) and change how you relate to anxious thoughts; persistent or impairing anxiety deserves professional care.",
+  sections:[
+   {h:"Calm the body first", p:"Anxiety is partly a physiological state driven by sympathetic arousal. Slow breathing at roughly five to six breaths per minute, with exhalations longer than inhalations (for example, inhale 4 seconds, exhale 6), increases heart rate variability and engages parasympathetic activity; this is the basis of resonance-frequency breathing in biofeedback research. Try five minutes twice daily, not only during spikes."},
+   {h:"Movement and sleep", p:"Regular aerobic exercise has consistent support in meta-analyses for reducing anxiety symptoms; even brisk 20-to-30-minute walks several times a week help. Sleep and anxiety are bidirectionally linked, so protect a consistent sleep-wake time and limit caffeine after midday, since caffeine can mimic and amplify anxious arousal."},
+   {h:"Change your relationship to thoughts", list:["Cognitive restructuring (from CBT): write the anxious thought, the evidence for and against it, and a more balanced alternative.","Scheduled 'worry time': postpone worries to a 15-minute daily window, which reduces rumination.","Gradual exposure: approaching feared situations in small steps rather than avoiding them, since avoidance maintains anxiety.","Mindfulness and acceptance-based approaches: observing anxiety as a passing state rather than fighting it."]},
+   {h:"When to seek help", p:"Cognitive behavioral therapy is a first-line, evidence-based treatment for anxiety disorders. If anxiety interferes with work, relationships or sleep for weeks, causes panic attacks, or comes with thoughts of self-harm, please speak with a licensed professional. Do not stop or change any prescribed medication without your prescriber. In the US, call or text 988 in a crisis."}],
+  sources:["Lehrer, P. & Gevirtz, R. (2014). Heart rate variability biofeedback. Frontiers in Psychology.","Stubbs, B. et al. (2017). An examination of the anxiolytic effects of exercise. Psychiatry Research.","Hofmann, S. et al. (2012). The efficacy of cognitive behavioral therapy: a review of meta-analyses. Cognitive Therapy and Research."]},
+ {q:"What does my sign say about love?", lead:"Astrology offers a rich symbolic language for reflecting on how you love, though it has not been shown to predict compatibility; its value is in the self-reflection it invites.",
+  sections:[
+   {h:"Love through the four elements", list:["Fire (Aries, Leo, Sagittarius): passionate, expressive, loves through enthusiasm, adventure and bold gestures; needs freedom and admiration.","Earth (Taurus, Virgo, Capricorn): steady, devoted, loves through acts of service, reliability and physical comfort; needs security and time.","Air (Gemini, Libra, Aquarius): communicative, curious, loves through conversation, ideas and friendship; needs mental connection and space.","Water (Cancer, Scorpio, Pisces): deep, intuitive, loves through emotional closeness and care; needs safety and trust."]},
+   {h:"Venus, Mars and the full chart", p:"In traditional astrology, your sun sign is only one piece. Venus is associated with how you give and receive affection, Mars with desire and pursuit, and the Moon with emotional needs. Practitioners compare full charts (synastry) rather than sun signs alone, which is why two people of 'incompatible' signs can be very happy together."},
+   {h:"What the evidence says", p:"Controlled tests have not supported astrology's predictive claims. In a double-blind study published in Nature (Carlson, 1985), astrologers could not match birth charts to personality profiles better than chance. Part of astrology's felt accuracy comes from the Barnum (Forer) effect: people readily accept general descriptions as uniquely true of themselves."},
+   {h:"Using it well", p:"Treat your sign as a mirror rather than a verdict. Relationship science, such as John Gottman's research, finds that turning toward a partner's bids for attention, managing conflict gently and maintaining friendship predict lasting love far better than any sign pairing. Ask what your sign's description gets right about your needs, then communicate those needs directly."}],
+  sources:["Carlson, S. (1985). A double-blind test of astrology. Nature, 318.","Forer, B. (1949). The fallacy of personal validation. Journal of Abnormal and Social Psychology.","Gottman, J. & Silver, N. (1999). The Seven Principles for Making Marriage Work."]},
+ {q:"How do I build self-confidence?", lead:"Confidence is built mostly through action that produces evidence of competence, supported by a kind inner voice; it rarely comes from thinking positively first.",
+  sections:[
+   {h:"Self-efficacy: the engine of confidence", p:"Albert Bandura's research identifies four sources of self-efficacy, the belief that you can succeed at specific tasks. The most powerful is mastery experience: actually doing hard things and succeeding, starting small. The others are vicarious experience (seeing people like you succeed), verbal persuasion (credible encouragement), and interpreting your physical state (reading nerves as readiness rather than danger)."},
+   {h:"A practical plan", list:["Choose one domain and set a 'just-manageable' goal slightly beyond your comfort zone.","Break it into steps you can complete this week, and track each completion as evidence.","Find a model: someone with a similar background who has done what you want to do.","Reappraise nerves: research on arousal reappraisal shows that saying 'I'm excited' can improve performance compared with trying to calm down.","Review your evidence log weekly; confidence follows accumulated proof."]},
+   {h:"Self-compassion over self-esteem", p:"Kristin Neff's research distinguishes self-compassion (self-kindness, recognizing common humanity, and mindful awareness of pain) from self-esteem, which can be fragile and dependent on comparison. Self-compassion is associated with greater resilience and motivation after failure, because it makes setbacks feel survivable, which in turn makes trying again more likely."},
+   {h:"Spiritual framing", p:"Many traditions describe confidence as remembering your inherent worth rather than earning it. Affirmations work best when believable and paired with action: 'I am learning to speak up' is more effective than 'I am fearless' if you don't yet believe the latter."}],
+  sources:["Bandura, A. (1977). Self-efficacy: toward a unifying theory of behavioral change. Psychological Review.","Neff, K. (2003). Self-compassion: an alternative conceptualization of a healthy attitude toward oneself. Self and Identity.","Brooks, A. W. (2014). Get excited: reappraising pre-performance anxiety as excitement. Journal of Experimental Psychology: General."]}
+];
+function openFaq(i, btn){
+  const f = FAQ[i], panel = $("xpanel");
+  xLast = btn; xStack = [];
+  panel.innerHTML = `<div class="xtop"><span></span><button type="button" id="xClose" aria-label="Close">✕</button></div>
+    <h3 id="xTitle" style="font-size:30px;margin:4px 0 8px">${esc(f.q)}</h3>
+    <p class="xvibe" style="margin-top:0">${esc(f.lead)}</p>
+    ${f.sections.map(s => `<h4>${esc(s.h)}</h4>${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.list ? `<ul class="xlist">${s.list.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`).join("")}
+    <h4>Further reading</h4><ul class="xlist small">${f.sources.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+    <p class="small muted">For education and reflection, not medical or psychological advice.</p>
+    <p style="margin-top:14px"><button type="button" class="btn" id="faqAsk">Ask a follow-up question</button></p>`;
+  $("xwrap").hidden = false; panel.scrollTop = 0;
+  $("xClose").onclick = xClose;
+  $("faqAsk").onclick = () => { xClose(); $("askQ").value = `About "${f.q}": `; $("askQ").focus(); };
+  $("xClose").focus();
+}
+$("askPrompts").innerHTML = `<p class="small muted" style="margin:0 0 4px;width:100%">Popular questions, answered in depth:</p>` + FAQ.map((f,i) => `<button type="button" class="qlink" data-i="${i}">${esc(f.q)} <span aria-hidden="true">→</span></button>`).join("");
+$("askPrompts").querySelectorAll(".qlink").forEach(b => b.onclick = () => openFaq(+b.dataset.i, b));
 try{ const e = localStorage.getItem("pp_email"); if(e){ $("askEmail").value = e; $("fEmail").value = e; } }catch{}
 $("askForm").addEventListener("submit", async e => {
   e.preventDefault();
