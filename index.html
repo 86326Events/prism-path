@@ -147,6 +147,11 @@ nav .links a:hover{color:var(--ink)}
 .ykey li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start}
 .ykey span{width:14px;height:14px;border-radius:50%;margin-top:4px;border:1px solid var(--line)}
 @media(max-width:640px){.yimg{grid-template-columns:1fr}.yart{max-width:340px;width:100%;margin:0 auto}}
+.gifts{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.gifts figure{margin:0}.gifts figcaption{margin-top:8px;font-size:15px}.gifts .btn{margin-top:8px}
+.gprev{border-radius:14px;overflow:hidden;background:var(--line);min-height:120px;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.gprev img{display:block;width:100%;height:auto}
+@media(max-width:560px){.gifts{grid-template-columns:1fr}.gprev:not(.wide){max-width:220px}}
 .spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
@@ -359,6 +364,7 @@ nav .links a:hover{color:var(--ink)}
         <li>Helps add new readings, archetypes and features</li>
         <li>Supports personal follow-up conversations</li>
       </ul>
+      <p><b>Thank-you gifts:</b> your personal image as a phone wallpaper and a printable Light Keeper affirmation card, made from your own reading.</p>
       <p class="small muted">Giving is always optional. Your readings never depend on it.</p>
     </div>
     <div>
@@ -997,9 +1003,10 @@ const ELC = {Fire:"#ff9a6b", Earth:"#6fcf8f", Air:"#7fd6ff", Water:"#a99bff"};
 const LIGHTC = {Red:"#ff5a6e", Orange:"#ff9a3c", Yellow:"#ffe03c", Green:"#4cd17a", Blue:"#3ca8ff", Violet:"#a46bff", Pearl:"#f4f0ff"};
 const GEMC = {"Amethyst":"#9b6bff","Rose quartz":"#ff9ec4","Citrine":"#ffc93c","Aquamarine":"#5fd0e6","Jade":"#46b87a","Obsidian":"#3b3550"};
 const ELSHAPE = {Fire:"M150 70 L205 165 L95 165Z", Earth:"M100 85 H200 V185 H100Z", Air:"M150 62 L208 125 L150 188 L92 125Z", Water:"M150 60 L205 92 L205 158 L150 190 L95 158 L95 92Z"};
-let yimgN = 0;
+let yimgN = 0, yimgLast = "", yimgBest = "";
 function starField(r, n, col){ let s = ""; for(let i=0;i<n;i++){ s += `<circle cx="${(r()*300).toFixed(1)}" cy="${(r()*170).toFixed(1)}" r="${(0.6 + r()*1.4).toFixed(1)}" fill="${col}" opacity="${(0.4 + r()*0.6).toFixed(2)}"/>`; } return s; }
 function yimgBlock(title, svg, items){
+  yimgLast = svg;
   return `<div class="yimg"><div class="yart">${svg}</div><div><h4 class="yh">${esc(title)}</h4><ul class="ykey">${items.map(([c,txt]) => `<li><span style="background:${c}"></span>${esc(txt)}</li>`).join("")}</ul></div></div>`;
 }
 
@@ -1078,6 +1085,7 @@ function fullImage(){
   items.push([gemC, cr ? `${cr.label} glows at the center: your companion stone.` : `The gem at the center holds your ${lower(el)} energy.`]);
   if(li) items.push([glow, `The ${lower(li.label)} light around it is your light of ${li.meaning}.`]);
   if(SS) items.push(["#ffe27a", `The circle of tiny lights is every answer you tapped in Go deeper, each colored by its element.`]);
+  yimgBest = s;
   if(R) items.push([R.color, `The symbol at the top is ${R.name.replace(/^The /, "the ")}, your spirit archetype.`]);
   return yimgBlock("Your image", s, items);
 }
@@ -1842,7 +1850,8 @@ setDonate();
 function showThanks(host){
   if(!(DONATE_BASE || DONATE_MONTHLY)) return;
   host.hidden = false;
-  host.innerHTML = `<span class="badge glyph">✦</span><div><b>Thank you, Light Keeper.</b><br>${esc(BLESS[Math.floor(Math.random() * BLESS.length)])}</div>`;
+  host.innerHTML = `<span class="badge glyph">✦</span><div><b>Thank you, Light Keeper.</b><br>${esc(BLESS[Math.floor(Math.random() * BLESS.length)])}<br>${DONATE_ADDS_AMOUNT ? `<button type="button" class="btn" style="margin-top:8px" data-gifts>Open your thank-you gifts</button>` : `<span class="small muted">After your gift you'll come back here to open your thank-you gifts.</span>`}</div>`;
+  const gb = host.querySelector("[data-gifts]"); if(gb) gb.onclick = () => openGifts(gb);
   sparkle(host.querySelector(".badge"));
 }
 $("donateBtn").addEventListener("click", () => showThanks($("donateThanks")));
@@ -1866,6 +1875,79 @@ document.addEventListener("click", e => {
   }
   if(e.target.closest(".give-go")) showThanks(ask.querySelector(".keeper"));
 });
+
+/* ---------- Light Keeper thank-you gifts: phone wallpaper + affirmation card ---------- */
+function wrapText(str, max){ const out = []; let line = ""; String(str).split(/\s+/).forEach(w => { if((line + " " + w).trim().length > max){ if(line) out.push(line); line = w; } else line = (line + " " + w).trim(); }); if(line) out.push(line); return out; }
+function giftData(){
+  const SS = soulSignature(), sc = pickOf("scene"), cr = pickOf("crystal"), R = gameResult(), DR = deepReading();
+  const el = SS ? SS.dom : sc ? sc.el : "Air";
+  return {el, art: yimgBest || yimgLast || drawArt("prism path · light for all").svg, arch: R,
+    crystal: cr ? cr.label : ELX2[el].crystal.split(" and ")[0],
+    affirm: R ? R.mantra : DR ? DR.affirm : "I am a light for myself and others.",
+    bless: BLESS[Math.floor(Math.random() * BLESS.length)]};
+}
+function wallpaperSvg(g){
+  const c = ELC[g.el], lines = wrapText("“" + g.affirm + "”", 26), r = mkRand(g.affirm + g.el);
+  let stars = ""; for(let i=0;i<70;i++) stars += `<circle cx="${(r()*1080).toFixed(0)}" cy="${(r()*1920).toFixed(0)}" r="${(1 + r()*2.5).toFixed(1)}" fill="#fff" opacity="${(0.3 + r()*0.6).toFixed(2)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="wpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140f2e"/><stop offset=".6" stop-color="#2a1f5a"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <clipPath id="wpc"><rect x="120" y="470" width="840" height="840" rx="60"/></clipPath></defs>
+    <rect width="1080" height="1920" fill="url(#wpb)"/>${stars}
+    <text x="540" y="330" text-anchor="middle" font-family="Georgia, serif" font-size="60" fill="#fff" opacity=".92" letter-spacing="4">LIGHT KEEPER</text>
+    <text x="540" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="36" fill="#fff" opacity=".7">${esc(g.arch ? g.arch.name : "Prism Path")}</text>
+    <g clip-path="url(#wpc)"><svg x="120" y="470" width="840" height="840" viewBox="0 0 300 300">${inner(g.art)}</svg></g>
+    <rect x="120" y="470" width="840" height="840" rx="60" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    ${lines.map((l,i) => `<text x="540" y="${1480 + i*70}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="54" fill="#fff">${esc(l)}</text>`).join("")}
+    <text x="540" y="1820" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#fff" opacity=".7">Prism Path</text></svg>`;
+}
+function cardSvg(g){
+  const c = ELC[g.el], al = wrapText("“" + g.affirm + "”", 30), bl = wrapText(g.bless, 40);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200"><defs><linearGradient id="cdb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8ff"/><stop offset="1" stop-color="#efe8ff"/></linearGradient>
+    <linearGradient id="cds" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8fb1"/><stop offset=".33" stop-color="#ffe27a"/><stop offset=".66" stop-color="#7fd6ff"/><stop offset="1" stop-color="#f5a3ff"/></linearGradient>
+    <clipPath id="cdc"><rect x="90" y="150" width="760" height="900" rx="40"/></clipPath></defs>
+    <rect width="1800" height="1200" fill="url(#cdb)"/><rect width="1800" height="22" fill="url(#cds)"/><rect y="1178" width="1800" height="22" fill="url(#cds)"/>
+    <g clip-path="url(#cdc)"><rect x="90" y="150" width="760" height="900" fill="#140f2e"/><svg x="90" y="220" width="760" height="760" viewBox="0 0 300 300">${inner(g.art)}</svg></g>
+    <text x="940" y="250" font-family="Georgia, serif" font-size="44" fill="#b8246f" letter-spacing="5">LIGHT KEEPER</text>
+    <text x="940" y="340" font-family="Georgia, serif" font-size="74" fill="#1d1638">${esc(g.arch ? g.arch.name : "A Prism Path soul")}</text>
+    <text x="940" y="410" font-family="Georgia, serif" font-size="36" fill="#574f74">${esc(g.el)} soul · ${esc(g.crystal)}</text>
+    <rect x="940" y="450" width="120" height="6" rx="3" fill="${c}"/>
+    ${al.map((l,i) => `<text x="940" y="${560 + i*68}" font-family="Georgia, serif" font-style="italic" font-size="56" fill="#1d1638">${esc(l)}</text>`).join("")}
+    ${bl.map((l,i) => `<text x="940" y="${600 + al.length*68 + 40 + i*48}" font-family="Georgia, serif" font-size="38" fill="#574f74">${esc(l)}</text>`).join("")}
+    <text x="940" y="1060" font-family="Georgia, serif" font-size="34" fill="#574f74">With gratitude, Prism Path</text></svg>`;
+}
+function svgToPng(svg, w, h){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => { try{ const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(img, 0, 0, w, h); cv.toBlob(b => b ? resolve(b) : reject(new Error("no image")), "image/png"); }catch(e){ reject(e); } };
+    img.onerror = () => reject(new Error("image failed"));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+async function saveFile(name, blob){
+  let dl = null; try{ dl = await withTimeout(window.claude?.use?.("downloads") ?? Promise.resolve(null), 3000); }catch{}
+  if(dl){ try{ await dl.save({filename:name, data:blob}); return true; }catch{ return false; } }
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true; }catch{ return false; }
+}
+async function openGifts(btn){
+  const g = giftData(), panel = $("xpanel");
+  xLast = btn || null; xStack = [];
+  panel.innerHTML = `<div class="xtop"><span></span><button type="button" id="xClose" aria-label="Close">✕</button></div>
+    <div class="xhead"><span class="xbig glyph" style="background:var(--spec)">✦</span><div><h3 id="xTitle">Your Light Keeper gifts</h3><p>Thank you for keeping the light shining</p></div></div>
+    <p class="muted">Both gifts are made from your own reading. Download them, or press and hold an image to save it to your phone.</p>
+    <div class="gifts"><figure><div class="gprev" id="gWall">Creating…</div><figcaption><b>Phone wallpaper</b><br><span class="small muted">Your image and affirmation, sized for your lock screen</span><br><button type="button" class="btn" id="gWallBtn" disabled>Download wallpaper</button></figcaption></figure>
+    <figure><div class="gprev wide" id="gCard">Creating…</div><figcaption><b>Light Keeper card</b><br><span class="small muted">A printable 6 × 4 inch affirmation card</span><br><button type="button" class="btn" id="gCardBtn" disabled>Download card</button></figcaption></figure></div>
+    <p class="small muted" id="gMsg"></p>`;
+  $("xwrap").hidden = false; panel.scrollTop = 0; $("xClose").onclick = xClose; $("xClose").focus();
+  const make = async (svg, w, h, boxId, btnId, file) => {
+    try{
+      const blob = await svgToPng(svg, w, h), url = URL.createObjectURL(blob), box = $(boxId); if(!box) return;
+      box.innerHTML = `<img src="${url}" alt="${esc(file.replace(".png","").replace(/-/g," "))}">`;
+      const b = $(btnId); b.disabled = false;
+      b.onclick = async () => { const ok = await saveFile(file, blob); $("gMsg").textContent = ok ? "Saved. Enjoy your gift!" : "If the download didn't start, press and hold the image to save it."; };
+    }catch{ const box = $(boxId); if(box) box.textContent = "This gift couldn't be created in this browser."; }
+  };
+  make(wallpaperSvg(g), 1080, 1920, "gWall", "gWallBtn", "prism-path-wallpaper.png");
+  make(cardSvg(g), 1800, 1200, "gCard", "gCardBtn", "light-keeper-card.png");
+}
 
 /* ---------- Follow-up ---------- */
 $("fform").addEventListener("submit", async e => {
@@ -1905,6 +1987,8 @@ $("kCopy").onclick = async () => {
   const csv = [cols.join(","), ...kRows.map(r => cols.map(c => `"${String(c === "at" ? new Date(r.at).toISOString() : (r[c] ?? "")).replace(/"/g,'""')}"`).join(","))].join("\n");
   try{ await navigator.clipboard.writeText(csv); $("kCopy").textContent = "Copied ✓"; }catch{ $("kCopy").textContent = "Copy isn't available here"; }
 };
+if(location.hash === "#thanks") setTimeout(() => openGifts(), 600);
+addEventListener("hashchange", () => { if(location.hash === "#thanks") openGifts(); });
 if(!window.claude) $("openKeeper").hidden = true; // outside Claude, the log arrives by email from the form service
 if(location.hash === "#keeper") loadKeeper();
 addEventListener("hashchange", () => { if(location.hash === "#keeper") loadKeeper(); });
