@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prism Path</title>
-<meta name="claude:search" content="Prism Path is an ethereal mind, body and spirit sanctuary website with a guided reflection journey. Visitors answer probing questions about strengths, weaknesses, opportunities, threats, recreation, aspirations and family, then receive a one-page uplifting reading with affirmations, nourishing food ideas, astrology, crystals and metals, steps to follow, and a geometric mandala with hidden suns to find. It also has a question box, donations and a follow-up call request, in a soft rainbow, inclusive style.">
+<meta name="claude:search" content="Prism Path is an ethereal mind, body and spirit sanctuary website with a guided reflection journey. Visitors start by tapping pictures of a scene, a crystal and a color of light while a guide responds, then answer probing questions about strengths, weaknesses, opportunities, threats, recreation, aspirations and family, then receive a one-page uplifting reading with affirmations, nourishing food ideas, astrology, crystals and metals, steps to follow, and a geometric mandala with hidden suns to find. It also has a question box, donations and a follow-up call request, in a soft rainbow, inclusive style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -89,12 +89,32 @@ nav .links a:hover{color:var(--ink)}
 .loading{text-align:center;padding:40px 10px}
 .loading .orb{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff,#ff8fb1);animation:spin 3s linear infinite,pulse 2s ease-in-out infinite;filter:blur(2px)}
 @keyframes pulse{50%{transform:scale(.88) rotate(180deg);opacity:.7}}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:4px 0 18px}
+.guide p{margin:0;padding:12px 16px;border-radius:4px 18px 18px 18px;background:light-dark(rgba(169,155,255,.16),rgba(169,155,255,.14));border:1px solid var(--line);font-weight:600;animation:rise .5s ease}
+.gorb{flex:none;width:38px;height:38px;border-radius:50%;background:conic-gradient(#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff,#ff8fb1);animation:spin 8s linear infinite;box-shadow:0 0 18px rgba(169,155,255,.6)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.picks.crystal,.picks.light{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.pick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 10px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14.5px "Nunito Sans",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.pick svg{width:100%;height:auto;border-radius:12px;display:block}
+.picks.crystal svg,.picks.light svg{width:70%}
+.pick:hover{transform:translateY(-3px)}
+.pick[aria-pressed=true]{border-color:transparent;box-shadow:0 0 0 3px #a99bff,0 10px 30px rgba(169,155,255,.45);transform:translateY(-3px) scale(1.03)}
+.react,.reveal{margin-top:16px;padding:14px 18px;border-radius:18px;background:light-dark(rgba(255,226,122,.3),rgba(255,214,107,.1));border:1px solid light-dark(rgba(176,122,0,.25),rgba(255,214,107,.25));font:italic 500 20px/1.4 "Cormorant Garamond",serif}
+.reveal{display:flex;gap:14px;align-items:center;font:16px/1.5 "Nunito Sans",sans-serif}
+.rglyph{font-size:44px;width:70px;height:70px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--spec);color:#1d1638}
+.reveal.pop .rglyph{animation:spin 1.2s ease}
+.echo{color:var(--acc);font-weight:700}
+.pop{animation:rise .45s ease}
+.minis{display:flex;gap:10px;margin:6px 0 10px}.mini{width:84px;border-radius:12px;overflow:hidden}.mini svg{display:block;width:100%;height:auto}
+.spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
 <section id="journey" class="wrap">
   <h2 style="text-align:center">Your reflection journey</h2>
-  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Nine short steps. Answer honestly; there are no wrong answers. The more truth you bring, the more personal your reading becomes.</p>
+  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">It starts with pictures and turns into a conversation. Answer honestly; there are no wrong answers. The more truth you bring, the more personal your reading becomes.</p>
   <div class="card jcard">
-    <div class="steplabel"><span id="stepName">About you</span><span id="stepCount">Step 1 of 9</span></div>
+    <div class="steplabel"><span id="stepName">Your scene</span><span id="stepCount">Step 1 of 12</span></div>
     <div class="prog"><b id="progBar"></b></div>
     <form id="jform" novalidate>
       <div id="stepBody"></div>
@@ -387,12 +407,54 @@ function drawArt(seed, opt = {}){
 }
 function shapeName(n){ return ({4:"diamond",5:"pentagon",6:"hexagon",7:"heptagon",8:"octagon"})[n] || "star"; }
 
+/* ---------- Picture choices (inline SVG, works everywhere) ---------- */
+const sceneSvg = {
+  ocean:`<svg viewBox="0 0 160 110"><defs><linearGradient id="so" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4fd1"/><stop offset=".55" stop-color="#ff8fb1"/><stop offset="1" stop-color="#ffc48f"/></linearGradient></defs><rect width="160" height="110" fill="url(#so)"/><circle cx="80" cy="64" r="20" fill="#ffe27a"/><rect y="64" width="160" height="46" fill="#3a5bd9"/><path d="M0 72q20-6 40 0t40 0 40 0 40 0M0 84q20-6 40 0t40 0 40 0 40 0M0 96q20-6 40 0t40 0 40 0 40 0" stroke="#bfe6ff" stroke-width="2" fill="none" opacity=".8"/><rect x="62" y="66" width="36" height="3" fill="#ffe27a" opacity=".7"/></svg>`,
+  mountain:`<svg viewBox="0 0 160 110"><defs><linearGradient id="sm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a1"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs><rect width="160" height="110" fill="url(#sm)"/><circle cx="112" cy="40" r="14" fill="#ffb86b"/><path d="M0 110 50 38l30 40 22-24 58 56Z" fill="#5a8f6e"/><path d="M50 38 62 54 56 52 50 60 44 52Z" fill="#fff"/><path d="M0 110 30 72l40 38Z" fill="#3f6f52"/><path d="M90 110l35-34 35 34Z" fill="#2f5a43"/></svg>`,
+  desert:`<svg viewBox="0 0 160 110"><rect width="160" height="110" fill="#1d1640"/><g fill="#fff">${[[20,15],[48,30],[70,12],[100,24],[130,10],[145,34],[30,42],[115,45],[85,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("")}</g><path d="M125 22a10 10 0 1 0 6 18 8 8 0 1 1-6-18Z" fill="#ffe27a"/><path d="M0 110V82q40-20 80-4t80-6v38Z" fill="#c86b4a"/><path d="M0 110v-14q50-16 100 0t60-4v18Z" fill="#a24e36"/><path d="M76 92q4-14 8-20 2 8 6 10 2-6 4-8 4 10-2 18Z" fill="#ffb86b"/><path d="M80 92q2-8 5-12 3 6 1 12Z" fill="#ffe27a"/></svg>`,
+  sky:`<svg viewBox="0 0 160 110"><defs><linearGradient id="ss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs><rect width="160" height="110" fill="url(#ss)"/><g fill="#fff"><ellipse cx="40" cy="70" rx="26" ry="10"/><ellipse cx="54" cy="62" rx="16" ry="10"/><ellipse cx="118" cy="38" rx="22" ry="8"/><ellipse cx="128" cy="32" rx="12" ry="8"/></g><path d="M92 46l12-14 12 14-12 14Z" fill="#f5a3ff"/><path d="M104 32v28M92 46h24" stroke="#fff" stroke-width="1"/><path d="M104 60q-6 14 4 24t2 22" stroke="#a99bff" fill="none" stroke-width="1.5"/><path d="M20 30q4-4 8 0 4-4 8 0M60 22q3-3 6 0 3-3 6 0" stroke="#4b5b8a" fill="none" stroke-width="1.5"/></svg>`
+};
+const gemSvg = c => `<svg viewBox="0 0 100 100"><defs><radialGradient id="g${c.replace("#","")}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></radialGradient></defs><path d="M30 18h40l20 24-40 46-40-46Z" fill="url(#g${c.replace("#","")})" stroke="#fff" stroke-opacity=".7"/><path d="M10 42h80M30 18l10 24 10 46 10-46 10-24M40 42l10-24 10 24" stroke="#fff" stroke-opacity=".55" fill="none"/></svg>`;
+const lightSvg = c => `<svg viewBox="0 0 100 100"><defs><radialGradient id="l${c.replace("#","")}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#l${c.replace("#","")})"/></svg>`;
+
+const PICKS = {
+  scene:[
+    {id:"ocean", label:"Ocean at dusk", el:"Water", art:sceneSvg.ocean, react:"The ocean. You feel things deeply and you heal in waves. Water souls carry quiet, powerful intuition."},
+    {id:"mountain", label:"Mountain sunrise", el:"Earth", art:sceneSvg.mountain, react:"The mountain. You crave steadiness and a view of what's ahead. Earth souls build beautiful, lasting things."},
+    {id:"desert", label:"Desert fire under stars", el:"Fire", art:sceneSvg.desert, react:"The desert fire. There's a spark in you that refuses to go out. Fire souls light the way for others."},
+    {id:"sky", label:"Open sky and wind", el:"Air", art:sceneSvg.sky, react:"The open sky. You need room to think, dream and move. Air souls bring fresh ideas and connection."}
+  ],
+  crystal:[
+    {id:"Amethyst", label:"Amethyst", art:gemSvg("#9b6bff"), react:"Amethyst, the stone of calm and intuition. Your spirit is asking for peace and a quieter mind."},
+    {id:"Rose quartz", label:"Rose quartz", art:gemSvg("#ff9ec4"), react:"Rose quartz, the stone of love. Something in you wants more tenderness, starting with how you treat yourself."},
+    {id:"Citrine", label:"Citrine", art:gemSvg("#ffc93c"), react:"Citrine, the stone of sunshine and confidence. You're ready to take up more space."},
+    {id:"Aquamarine", label:"Aquamarine", art:gemSvg("#5fd0e6"), react:"Aquamarine, the stone of clear speaking and courage. Your truth wants to be heard."},
+    {id:"Jade", label:"Jade", art:gemSvg("#46b87a"), react:"Jade, the stone of growth and good fortune. A new season is quietly taking root."},
+    {id:"Obsidian", label:"Obsidian", art:gemSvg("#3b3550"), react:"Obsidian, the stone of protection. You're learning to guard your energy, and that's wisdom."}
+  ],
+  light:[
+    {id:"Red", label:"Red", meaning:"life", art:lightSvg("#ff5a6e"), react:"Red light, the color of life. Your body is asking to feel strong and fully alive."},
+    {id:"Orange", label:"Orange", meaning:"healing", art:lightSvg("#ff9a3c"), react:"Orange light, the color of healing. Something in you is ready to mend."},
+    {id:"Yellow", label:"Yellow", meaning:"sunlight", art:lightSvg("#ffe03c"), react:"Yellow light, the color of sunlight. You're reaching for joy and warmth."},
+    {id:"Green", label:"Green", meaning:"nature", art:lightSvg("#4cd17a"), react:"Green light, the color of nature. Time outdoors will feed you more than you know."},
+    {id:"Blue", label:"Blue", meaning:"serenity", art:lightSvg("#3ca8ff"), react:"Blue light, the color of serenity. Peace is your medicine right now."},
+    {id:"Violet", label:"Violet", meaning:"spirit", art:lightSvg("#a46bff"), react:"Violet light, the color of spirit. Your inner world is awakening."},
+    {id:"Pearl", label:"Pearl white", meaning:"every color at once", art:lightSvg("#f4f0ff"), react:"Pearl light holds every color at once. You contain multitudes, and all of you is welcome."}
+  ]
+};
+
 /* ---------- Questionnaire ---------- */
 const STEPS = [
- {key:"about", name:"About you", glyph:"☉"},
+ {key:"scene", name:"Your scene", type:"pick", title:"Which place calls to you right now?", hint:"Don't think. Just follow your eyes."},
+ {key:"crystal", name:"Your stone", type:"pick", title:"Which crystal catches your eye?", hint:"The one you noticed first is the one."},
+ {key:"light", name:"Your light", type:"pick", title:"Which color of light feels like you today?", hint:"Each color of the rainbow flag carries a meaning."},
  {key:"strengths", name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
   chips:["Empathy","Creativity","Resilience","Humor","Leadership","Loyalty","Intuition","Hard work","Curiosity","Adaptability"],
   qs:["Think of a moment this past year when you felt most capable. What were you doing, and what did it prove about you?","What do people come to you for, even when you never advertise it?"]},
+ {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
+  chips:["Walking","Dancing","Music","Art","Gardening","Gaming","Reading","Cooking","Yoga","Hiking","Swimming","Nights out"],
+  qs:["When did you last lose track of time in the best way? What were you doing?","How does your body most like to move, and how often do you let it?"]},
+ {key:"about", name:"About you", glyph:"✧"},
  {key:"weaknesses", name:"Weaknesses", glyph:"♄", intro:"Your growing edges, held without judgment.",
   chips:["Overthinking","Procrastination","People-pleasing","Self-criticism","Impatience","Avoiding conflict","Low energy","Perfectionism","Scattered focus","Trouble resting"],
   qs:["Which habit quietly costs you the most energy each week?","When you fall short, what is the very first sentence your inner voice says to you?"]},
@@ -402,9 +464,6 @@ const STEPS = [
  {key:"threats", name:"Threats", glyph:"♂", intro:"What drains you or puts your peace at risk.",
   chips:["Stress at work","Money worries","Loneliness","Unsupportive people","Poor sleep","Screen overload","Health concerns","Discrimination","Burnout","Uncertainty"],
   qs:["What drains you or makes it hard to be fully yourself?","What would you need to protect to keep your peace this season?"]},
- {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
-  chips:["Walking","Dancing","Music","Art","Gardening","Gaming","Reading","Cooking","Yoga","Hiking","Swimming","Nights out"],
-  qs:["When did you last lose track of time in the best way? What were you doing?","How does your body most like to move, and how often do you let it?"]},
  {key:"aspirations", name:"Aspirations", glyph:"♅", intro:"The future self who's calling you.",
   chips:["Inner peace","Love","Purpose","Financial freedom","Creative success","Better health","Spiritual awakening","Confidence","Adventure","Service"],
   qs:["Picture yourself one year from now, glowing. What changed?","What would you attempt if you knew you couldn't fail?"]},
@@ -413,8 +472,36 @@ const STEPS = [
   qs:["Who is your family, by birth, by choice, or both?","What do you need more of, or less of, from the people closest to you?"]},
  {key:"review", name:"Ready", glyph:"✧"}
 ];
-let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}};
+let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}};
 STEPS.forEach(s => { if(s.qs) state.ans[s.key] = {chips:[], text:["",""]}; });
+
+const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
+const chipsOf = k => (state.ans[k] && state.ans[k].chips) || [];
+const lower = s => String(s || "").toLowerCase();
+const andList = a => a.length < 2 ? (a[0] || "") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
+
+/* The guide's side of the back-and-forth: reacts to what came before */
+function guideLine(key){
+  const nm = state.profile.name.trim(), sg = signFor(state.profile.birth);
+  const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
+  const st = chipsOf("strengths").slice(0,2), rc = chipsOf("recreation").slice(0,2), wk = chipsOf("weaknesses")[0];
+  const op = chipsOf("opportunities")[0], th = chipsOf("threats")[0], as = chipsOf("aspirations")[0];
+  switch(key){
+    case "scene": return "Hello, and welcome. I'm your Prism guide. Let's begin gently, with pictures instead of questions.";
+    case "crystal": return sc ? `${sc.label}. I can already feel your ${lower(sc.el)} energy. Now, let's find a stone to travel with you.` : "Let's find a stone to travel with you.";
+    case "light": return cr ? `${cr.label} chose you as much as you chose it. One more picture: a color of light.` : "One more picture: a color of light.";
+    case "strengths": return li ? `${li.label} light, the color of ${li.meaning}. Now I'd love to hear what already shines in you.` : "Now I'd love to hear what already shines in you.";
+    case "recreation": return st.length ? `I'm hearing ${lower(andList(st))}. Those are real gifts. Now tell me how you play and rest.` : "Thank you. Now tell me how you play and rest.";
+    case "about": return `${rc.length ? `You light up with ${lower(andList(rc))}. ` : ""}I feel like I'm getting to know you, so let's make this personal.`;
+    case "weaknesses": return `${nm ? `It's lovely to meet you, ${nm}. ` : "Thank you. "}${sg && sc && sg.el === sc.el ? `A ${sg.name} who chose a ${lower(sc.el)} scene. Your instincts are strong! ` : sg ? `A ${sg.name}, ruled by ${/Sun|Moon/.test(sg.planet) ? "the " + sg.planet : sg.planet}. ` : ""}Now the brave part: your growing edges, with no judgment at all.`;
+    case "opportunities": return wk ? `${wk} is part of your story, not the whole of it. Let's look at the doors that are open to you.` : "That took courage. Let's look at the doors that are open to you.";
+    case "threats": return op ? `${op}. I love that for you. Now, what's trying to dim your light?` : "Now, what's trying to dim your light?";
+    case "aspirations": return th ? `Naming ${lower(th)} takes away some of its power. Let's dream now.` : "Naming what drains you takes away some of its power. Let's dream now.";
+    case "family": return as ? `${as}. Hold that picture close. Last question: your people.` : "Hold that dream close. Last question: your people.";
+    case "review": return `${nm || "Friend"}, thank you for your honesty. Everything you've shared is ready to be woven into light.`;
+  }
+  return "";
+}
 
 function renderStep(){
   const st = STEPS[state.step], body = $("stepBody");
@@ -424,50 +511,90 @@ function renderStep(){
   $("backBtn").style.visibility = state.step ? "visible" : "hidden";
   $("nextBtn").textContent = st.key === "review" ? "Create my reading" : "Continue";
   $("jerr").textContent = "";
-  if(st.key === "about"){
+  const guide = `<div class="guide"><span class="gorb" aria-hidden="true"></span><p>${esc(guideLine(st.key))}</p></div>`;
+  if(st.type === "pick"){
+    const cur = state.picks[st.key];
+    body.innerHTML = guide + `<h3>${esc(st.title)}</h3><p class="muted" style="margin:0 0 12px">${esc(st.hint)}</p>
+      <div class="picks ${st.key}">${PICKS[st.key].map(o => `<button type="button" class="pick" data-id="${esc(o.id)}" aria-pressed="${o.id===cur}">${o.art}<span>${esc(o.label)}</span></button>`).join("")}</div>
+      <div class="react" id="react" aria-live="polite" ${cur ? "" : "hidden"}>${cur ? esc(pickOf(st.key).react) : ""}</div>`;
+    body.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+      state.picks[st.key] = b.dataset.id;
+      body.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", x === b));
+      const r = $("react"); r.hidden = false; r.textContent = pickOf(st.key).react; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
+      sparkle(b); snap();
+    });
+  } else if(st.key === "about"){
     const p = state.profile;
-    body.innerHTML = `<div class="steptitle"><span class="glyph">✧</span><h3>Welcome. Let's begin with you.</h3></div>
-    <div class="row2"><div><label for="pEmail">Email</label><input id="pEmail" type="email" autocomplete="email" required value="${esc(p.email)}"></div>
-    <div><label for="pName">First name or nickname</label><input id="pName" autocomplete="nickname" value="${esc(p.name)}"></div>
+    body.innerHTML = guide + `<h3>What should I call you?</h3>
+    <div class="row2"><div><label for="pName">First name or nickname</label><input id="pName" autocomplete="nickname" value="${esc(p.name)}"></div>
     <div><label for="pPron">Pronouns (optional)</label><input id="pPron" placeholder="she/her, he/him, they/them…" value="${esc(p.pronouns)}"></div>
-    <div><label for="pBirth">Birth date (for your sign)</label><input id="pBirth" type="date" value="${esc(p.birth)}"></div></div>
+    <div><label for="pBirth">Birth date, to reveal your sign</label><input id="pBirth" type="date" value="${esc(p.birth)}"></div>
+    <div><label for="pEmail">Email, so we can save your reading</label><input id="pEmail" type="email" autocomplete="email" required value="${esc(p.email)}"></div></div>
+    <div class="reveal" id="signReveal" aria-live="polite" hidden></div>
     <label class="check"><input type="checkbox" id="pOk" ${p.consent?"checked":""}> I agree that my email, answers and reading will be saved in Prism Path's log.</label>`;
+    const bind = (id,k) => $(id).addEventListener("input", e => { state.profile[k] = e.target.value; snap(); if(k === "birth") showSign(true); });
+    bind("pEmail","email"); bind("pName","name"); bind("pPron","pronouns"); bind("pBirth","birth");
+    $("pOk").addEventListener("change", e => { state.profile.consent = e.target.checked; snap(); });
+    showSign(false);
   } else if(st.key === "review"){
-    const sg = signFor(state.profile.birth);
+    const sg = signFor(state.profile.birth), sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
+    const chosen = [sc && sc.art, cr && cr.art, li && li.art].filter(Boolean).map(a => `<div class="mini">${a}</div>`).join("");
     const filled = STEPS.filter(s => s.qs).map(s => { const a = state.ans[s.key]; const n = a.chips.length + a.text.filter(t => t.trim()).length; return `<li><b>${esc(s.name)}</b>: ${n ? n + " insight" + (n>1?"s":"") : "skipped"}</li>`; }).join("");
-    body.innerHTML = `<div class="steptitle"><span class="glyph">${sg ? sg.glyph : "✧"}</span><h3>${sg ? esc(sg.name) + ", your reading is ready to be woven." : "Your reading is ready to be woven."}</h3></div>
+    body.innerHTML = guide + `<div class="steptitle"><span class="glyph">${sg ? sg.glyph : "✧"}</span><h3>${sg ? esc(sg.name) + ", your reading is ready to be woven." : "Your reading is ready to be woven."}</h3></div>
+    ${chosen ? `<div class="minis">${chosen}</div>` : ""}
     <p class="muted">Take one deep breath. When you press the button, everything you shared becomes a one-page reading and a mandala made only for you.</p><ul>${filled}</ul>`;
   } else {
     const a = state.ans[st.key];
-    body.innerHTML = `<div class="steptitle"><span class="glyph">${st.glyph}${VS}</span><h3>${esc(st.name)}</h3></div><p class="muted" style="margin:0">${esc(st.intro)}</p>
+    body.innerHTML = guide + `<div class="steptitle"><span class="glyph">${st.glyph}${VS}</span><h3>${esc(st.name)}</h3></div><p class="muted" style="margin:0">${esc(st.intro)}</p>
     <label>Choose any that feel true</label><div class="chips">${st.chips.map(c => `<button type="button" class="chip" aria-pressed="${a.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     ${st.qs.map((q,i) => `<label for="q_${st.key}_${i}">${esc(q)}</label><textarea id="q_${st.key}_${i}" data-i="${i}">${esc(a.text[i])}</textarea>`).join("")}`;
     body.querySelectorAll(".chip").forEach(b => b.onclick = () => {
       const c = b.dataset.c, on = a.chips.includes(c);
-      a.chips = on ? a.chips.filter(x => x !== c) : [...a.chips, c]; b.setAttribute("aria-pressed", !on); snap();
+      a.chips = on ? a.chips.filter(x => x !== c) : [...a.chips, c]; b.setAttribute("aria-pressed", !on); if(!on) sparkle(b); snap();
     });
     body.querySelectorAll("textarea").forEach(t => t.oninput = () => { a.text[+t.dataset.i] = t.value; snap(); });
   }
-  if(st.key === "about"){
-    const bind = (id,k,prop="value") => $(id).addEventListener("input", e => { state.profile[k] = e.target[prop]; snap(); });
-    bind("pEmail","email"); bind("pName","name"); bind("pPron","pronouns"); bind("pBirth","birth");
-    $("pOk").addEventListener("change", e => { state.profile.consent = e.target.checked; snap(); });
+}
+function showSign(animate){
+  const el = $("signReveal"); if(!el) return;
+  const sg = signFor(state.profile.birth);
+  if(!sg){ el.hidden = true; return; }
+  const sc = pickOf("scene"), cr = pickOf("crystal");
+  const echoes = [];
+  if(sc && sc.el === sg.el) echoes.push(`Your ${lower(sc.label)} was a ${lower(sg.el)} scene. You already knew!`);
+  if(cr && lower(cr.id) === lower(sg.crystal)) echoes.push(`And you picked your own birth crystal.`);
+  el.hidden = false;
+  el.innerHTML = `<span class="rglyph glyph">${sg.glyph}</span><div><b>You're a ${esc(sg.name)}!</b><br><span class="muted">${esc(sg.el)} sign, ruled by <span class="glyph">${sg.pglyph}</span> ${esc(sg.planet)}. Your gift is ${esc(sg.gift)}, and your stone is ${esc(sg.crystal.toLowerCase())}.</span>${echoes.length ? `<br><span class="echo">${esc(echoes.join(" "))}</span>` : ""}</div>`;
+  if(animate){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sparkle(el); }
+}
+function sparkle(target){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = target.getBoundingClientRect(), cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff","#a99bff","#f5a3ff"];
+  for(let i=0;i<14;i++){
+    const s = document.createElement("i"); s.className = "spark"; s.textContent = "✦";
+    s.style.left = (r.left + r.width/2) + "px"; s.style.top = (r.top + r.height/2) + "px"; s.style.color = cols[i % 7];
+    const a = Math.random()*Math.PI*2, d = 40 + Math.random()*60;
+    s.style.setProperty("--dx", Math.cos(a)*d + "px"); s.style.setProperty("--dy", Math.sin(a)*d + "px");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 900);
   }
 }
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
-$("backBtn").onclick = () => { if(state.step){ state.step--; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"}); } };
+const goTo = n => { state.step = n; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"}); };
+$("backBtn").onclick = () => { if(state.step) goTo(state.step - 1); };
 $("jform").addEventListener("submit", e => {
   e.preventDefault();
   const st = STEPS[state.step];
+  if(st.type === "pick" && !state.picks[st.key]) return $("jerr").textContent = "Tap the picture that speaks to you first.";
   if(st.key === "about"){
     if(!validEmail(state.profile.email)) return $("jerr").textContent = "Please enter a valid email so we can save your reading.";
     if(!state.profile.consent) return $("jerr").textContent = "Please tick the box so your reading can be saved.";
     try{ localStorage.setItem("pp_email", state.profile.email); }catch{}
     if(!$("askEmail").value) $("askEmail").value = state.profile.email;
     if(!$("fEmail").value) $("fEmail").value = state.profile.email;
+    if(!$("fName").value) $("fName").value = state.profile.name;
   }
   if(st.key === "review") return generate();
-  state.step++; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"});
+  goTo(state.step + 1);
 });
 
 /* ---------- Claude & database ---------- */
@@ -496,13 +623,15 @@ async function saveRecord(kind, record){
 function profileText(){
   const p = state.profile, sg = signFor(p.birth);
   let t = `Name: ${p.name || "friend"}\nPronouns: ${p.pronouns || "not given"}\nSun sign: ${sg ? `${sg.name} (${sg.el}, ruled by ${sg.planet})` : "unknown"}\n`;
+  const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
+  t += `Picture choices: scene "${sc ? sc.label + " (" + sc.el + ")" : "none"}", crystal "${cr ? cr.label : "none"}", light "${li ? li.label + " (" + li.meaning + ")" : "none"}"\n`;
   STEPS.filter(s => s.qs).forEach(s => { const a = state.ans[s.key];
     t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`;
     s.qs.forEach((q,i) => t += `Q: ${q}\nA: ${a.text[i].trim() || "(no answer)"}\n`); });
   return t;
 }
 
-const READING_PROMPT = data => `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone else. Write an uplifting one-page personal reading from the reflection answers below. Speak directly to the person ("you"), use their name and pronouns if given, affirm all identities and chosen families, and quote or echo their own words where it helps them feel seen.
+const READING_PROMPT = data => `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone else. Write an uplifting one-page personal reading from the reflection answers below. Speak directly to the person ("you"), use their name and pronouns if given, affirm all identities and chosen families, and quote or echo their own words where it helps them feel seen. Weave in their three picture choices (the scene they were drawn to, the crystal that caught their eye and their color of light) so the reading feels like a continuation of the conversation.
 
 Rules: be encouraging, concrete and practical. Do not diagnose, give medical, psychological or financial advice, or suggest changing any medication; diet ideas are general whole-food suggestions only. Present astrology, crystals and metals as reflective, symbolic tools. If the answers mention self-harm, suicide or crisis, kindly include in "closing" that they can call or text 988 (US) right away.
 
@@ -561,9 +690,9 @@ function fallbackReading(){
     selfTalk:[sg.mantra, `I am allowed to grow at my own pace.`, `My ${str.toLowerCase()} is needed in this world.`, `I release ${weak.toLowerCase()} and choose compassion.`],
     selfTalkHow:"Say these aloud each morning while looking in a mirror, and again whenever your inner critic speaks up.",
     bodyFood:elFood,
-    spiritFood:[...(rec.length ? rec.map(r => `${r}, with full presence, at least twice a week`) : ["Time outside, barefoot if you can"]), "Five minutes of silent gratitude before sleep", "Music that makes you feel completely yourself"].slice(0,4),
+    spiritFood:[...(rec.length ? rec.map(r => `${r}, with full presence, at least twice a week`) : ["Time outside, barefoot if you can"]), pickOf("light") ? `Five minutes each evening imagining ${lower(pickOf("light").label)} light, the color of ${pickOf("light").meaning}, filling your chest` : "Five minutes of silent gratitude before sleep", "Music that makes you feel completely yourself"].slice(0,4),
     cosmic:`As a ${sg.name}, ruled by ${sg.planet}, you carry the gift of ${sg.gift}. Your ${sg.el} element asks you to honor it daily: ${ELEMS[sg.el].t.split(". ")[1] || ""}`,
-    stonesHow:`Hold your ${sg.crystal.toLowerCase()} during morning breaths, keep ${sg.mineral.toLowerCase()} where you work, and wear or carry ${sg.metal.toLowerCase()} as a reminder of your intention.`,
+    stonesHow:`${pickOf("crystal") ? `The ${lower(pickOf("crystal").label)} you were drawn to is your companion stone this season; pair it with your birth crystal. ` : ""}Hold your ${sg.crystal.toLowerCase()} during morning breaths, keep ${sg.mineral.toLowerCase()} where you work, and wear or carry ${sg.metal.toLowerCase()} as a reminder of your intention.`,
     family:"The people who truly see you are your family, whether by blood or by choice. Let them in a little more this season.",
     steps:[
       {title:"Morning mirror words", detail:"Speak your four affirmations aloud before you check your phone."},
