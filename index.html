@@ -43,7 +43,7 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>Prism Path</a>
-  <div class="links"><a href="#journey">Reflection</a><a href="#words">Your words</a><a href="#ask">Ask</a><a href="#elements">Elements</a><a href="#donate">Give</a><a href="#followup">Talk with us</a></div>
+  <div class="links"><a href="#journey">Reflection</a><a href="#deeper">Go deeper</a><a href="#words">Your words</a><a href="#ask">Ask</a><a href="#elements">Elements</a><a href="#donate">Give</a><a href="#followup">Talk with us</a></div>
 </div></nav>
 
 <style>
@@ -152,6 +152,20 @@ nav .links a:hover{color:var(--ink)}
       <div id="stepBody"></div>
       <div class="err" id="jerr" role="alert"></div>
       <div class="nav2"><button type="button" class="btn ghost" id="backBtn">Back</button><button type="submit" class="btn" id="nextBtn">Continue</button></div>
+    </form>
+  </div>
+</section>
+
+<section id="deeper" class="wrap" style="padding:10px 0 50px">
+  <h2 style="text-align:center">Go deeper: your full reading</h2>
+  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Tap your way through what shines in you, what you love, what you value and what you're ready to release. You'll uncover your soul signature and receive a full reading with your own mandala.</p>
+  <div class="card jcard">
+    <div class="steplabel"><span id="d_stepName">Strengths</span><span id="d_stepCount">Full reading · 1 of 19</span></div>
+    <div class="prog"><b id="d_progBar"></b></div>
+    <form id="d_form" novalidate>
+      <div id="d_stepBody"></div>
+      <div class="err" id="d_jerr" role="alert"></div>
+      <div class="nav2"><button type="button" class="btn ghost" id="d_backBtn">Back</button><button type="submit" class="btn" id="d_nextBtn">Continue</button></div>
     </form>
   </div>
 </section>
@@ -954,7 +968,7 @@ const STEPS = [
  {key:"light", name:"Your light", type:"pick", title:"Which color of light feels like you today?", hint:"Each color of the rainbow flag carries a meaning."},
  {key:"game", name:"Spiritual Select"},
  {key:"quick", name:"Your quick reading"},
- {key:"strengths", skip:true, name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
+ {key:"strengths", name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
   chips:["Empathy","Creativity","Resilience","Humor","Leadership","Loyalty","Intuition","Hard work","Curiosity","Adaptability"],
   blanks:["I feel most capable when","People come to me for"]},
  {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
@@ -988,12 +1002,12 @@ const STEPS = [
  {key:"reveal", name:"Your soul signature"},
  {key:"finish", name:"Last step"}
 ];
-const QUICK_LAST = 4;
+const QUICK_LAST = 4, DEEP_START_INIT = 5;
 // every tap answer leans toward an element; used for the soul signature reveal
 const EL_CODE = {F:"Fire", E:"Earth", A:"Air", W:"Water"}, CHIP_EL = {};
 ["strengths","recreation","weaknesses","opportunities","threats","aspirations","family"].forEach((k,i) => "Empathy:W,Creativity:F,Resilience:E,Humor:F,Leadership:F,Loyalty:E,Intuition:W,Hard work:E,Curiosity:A,Adaptability:A|Walking:E,Dancing:F,Music:W,Art:W,Gardening:E,Gaming:A,Reading:A,Cooking:E,Yoga:E,Hiking:F,Swimming:W,Nights out:F|Overthinking:A,Procrastination:E,People-pleasing:W,Self-criticism:W,Impatience:F,Avoiding conflict:W,Low energy:E,Perfectionism:E,Scattered focus:A,Trouble resting:F|New career path:F,Learning a skill:A,Community:W,Creative project:F,Moving:A,Healing a relationship:W,Spiritual practice:W,Better health:E,Travel:A,Starting a business:E|Stress at work:E,Money worries:E,Loneliness:W,Unsupportive people:W,Poor sleep:E,Screen overload:A,Health concerns:E,Discrimination:F,Burnout:F,Uncertainty:A|Inner peace:W,Love:W,Purpose:F,Financial freedom:E,Creative success:F,Better health:E,Spiritual awakening:A,Confidence:F,Adventure:A,Service:W|Close family:E,Chosen family:W,Partner:W,Children:E,Pets:E,Distant family:A,Healing old wounds:W,Caring for a parent:E,Friends are family:A,Seeking my people:F".split("|")[i].split(",").forEach(x => { const [l,c] = x.split(":"); CHIP_EL[k + "|" + l] = EL_CODE[c]; }));
 STEPS.forEach(s => { if(s.tags){ s.chips = s.tags.split(",").map(x => { const [l,c] = x.split(":"); CHIP_EL[s.key + "|" + l] = EL_CODE[c]; return l; }); } }); // index of the quick reading step
-let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
+let state = {step:0, dstep:DEEP_START_INIT, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
 STEPS.forEach(s => { if(s.chips) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; });
 
 const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
@@ -1063,7 +1077,7 @@ function guideLine(key){
     case "light": return cr ? `${cr.label} chose you as much as you chose it. One more picture: a color of light.` : "One more picture: a color of light.";
     case "game": return `${li ? li.label + " light. Beautiful. " : ""}Now a little game: five moments, four choices each. Pick what you'd truly do, and discover your spirit archetype.`;
     case "quick": return "Here's what your pictures and your choices are saying about you.";
-    case "strengths": return "Let's go deeper. Just tap for now; you'll put things in your own words at the end. What already shines in you?";
+    case "strengths": return "Welcome to the deeper path. Just tap what feels true. What already shines in you?";
     case "recreation": return st.length ? `I'm hearing ${lower(andList(st))}. Those are real gifts. Now, how do you play and rest?` : "Now, how do you play and rest?";
     case "about": return `${rc.length ? `You light up with ${lower(andList(rc))}. ` : ""}I feel like I'm getting to know you, so let's make this personal.`;
     case "weaknesses": return `${nm ? `It's lovely to meet you, ${nm}. ` : "Thank you. "}${sg && sc && sg.el === sc.el ? `A ${sg.name} who chose a ${lower(sc.el)} scene. Your instincts are strong! ` : sg ? `A ${sg.name}, ruled by ${ruled(sg.planet)}. ` : ""}Now the brave part: your growing edges, with no judgment at all.`;
@@ -1079,18 +1093,20 @@ function guideLine(key){
   return stp && stp.intro ? `${pc ? `You tapped “${lower(pc)}.” Thank you for sharing. ` : ""}Next: ${lower(stp.intro)}` : "";
 }
 
-function renderStep(){
-  const st = STEPS[state.step], body = $("stepBody"), deep = state.step > QUICK_LAST;
-  const deepSteps = STEPS.slice(QUICK_LAST + 1).filter(s => !s.skip);
-  const n = deep ? deepSteps.indexOf(st) + 1 : state.step + 1, of = deep ? deepSteps.length : QUICK_LAST + 1;
-  $("stepName").textContent = st.name;
-  $("stepCount").textContent = `${deep ? "Deeper reading" : "Quick reading"} · ${n} of ${of}`;
-  $("progBar").style.width = (deep ? (n / of) : (state.step / QUICK_LAST)) * 100 + "%";
-  $("backBtn").style.visibility = state.step ? "visible" : "hidden";
-  $("restartBtn").hidden = !state.step;
-  $("nextBtn").textContent = st.key === "quick" ? "Continue" : st.key === "finish" ? "Create my full reading" : "Continue";
-  $("nextBtn").hidden = st.key === "game";
-  $("jerr").textContent = "";
+const DEEP_START = QUICK_LAST + 1;
+function renderStep(which = "j"){
+  const deep = which === "d", ix = deep ? state.dstep : state.step, P = id => $((deep ? "d_" : "") + id);
+  const st = STEPS[ix], body = P("stepBody");
+  const deepSteps = STEPS.slice(DEEP_START).filter(s => !s.skip);
+  const n = deep ? deepSteps.indexOf(st) + 1 : ix + 1, of = deep ? deepSteps.length : QUICK_LAST + 1;
+  P("stepName").textContent = st.name;
+  P("stepCount").textContent = `${deep ? "Full reading" : "Quick reading"} · ${n} of ${of}`;
+  P("progBar").style.width = (deep ? (n / of) : (ix / QUICK_LAST)) * 100 + "%";
+  P("backBtn").style.visibility = (deep ? ix > DEEP_START : ix) ? "visible" : "hidden";
+  if(!deep) $("restartBtn").hidden = !ix;
+  P("nextBtn").textContent = st.key === "finish" ? "Create my full reading" : "Continue";
+  P("nextBtn").hidden = st.key === "game" || st.key === "quick";
+  P("jerr").textContent = "";
   const guide = `<div class="guide"><span class="gorb" aria-hidden="true"></span><p>${esc(guideLine(st.key))}</p></div>`;
   if(st.type === "pick"){
     const cur = state.picks[st.key];
@@ -1103,21 +1119,11 @@ function renderStep(){
       const r = $("react"); r.hidden = false; r.textContent = pickOf(st.key).react; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
       sparkle(b); snap();
     });
-    if(st.key === "scene"){
-      const sg = STEPS.find(s => s.key === "strengths"), sa = state.ans.strengths;
-      body.insertAdjacentHTML("beforeend", `<div class="qtaps"><div class="steptitle"><span class="glyph">${sg.glyph}${VS}</span><h3>And what already shines in you?</h3></div>
-        <p class="muted" style="margin:0">Your strengths. Tap any that feel true.</p>
-        <div class="chips" style="margin-top:10px">${sg.chips.map(c => `<button type="button" class="chip" aria-pressed="${sa.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`);
-      body.querySelectorAll(".qtaps .chip").forEach(b => b.onclick = () => {
-        const c = b.dataset.c, on = sa.chips.includes(c);
-        sa.chips = on ? sa.chips.filter(x => x !== c) : [...sa.chips, c]; b.setAttribute("aria-pressed", !on); if(!on) sparkle(b); snap();
-      });
-    }
   } else if(st.key === "game"){
     body.innerHTML = guide + `<div id="gameHost"></div>`;
     renderGame($("gameHost"));
   } else if(st.key === "quick"){
-    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> A few more taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
+    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> Head to "Go deeper" just below. A few taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.<br><a class="btn" href="#deeper" style="margin-top:10px">Go deeper ↓</a></div>`;
     const dg = body.querySelector(".dread .garch"); if(dg) sparkle(dg);
   } else if(st.key === "about"){
     const p = state.profile;
@@ -1192,15 +1198,16 @@ function sparkle(target){
   }
 }
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
-const goTo = n => { state.step = n; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"}); };
+const goTo = n => { state.step = n; renderStep("j"); snap(); $("journey").scrollIntoView({behavior:"smooth"}); };
+const goDeep = n => { state.dstep = n; renderStep("d"); snap(); $("deeper").scrollIntoView({behavior:"smooth"}); };
 $("restartBtn").onclick = () => {
-  const words = state.words;
-  state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
-  STEPS.forEach(s => { if(s.chips) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; });
-  $("readingSec").hidden = true; goTo(0);
+  // resets only the reflection journey; the Go deeper section and your words are kept
+  state.picks = {}; state.game = {answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}};
+  goTo(0);
 };
 const stepFrom = (i, d) => { do { i += d; } while(STEPS[i] && STEPS[i].skip); return Math.max(0, i); };
 $("backBtn").onclick = () => { if(state.step) goTo(stepFrom(state.step, -1)); };
+$("d_backBtn").onclick = () => { if(state.dstep > DEEP_START) goDeep(stepFrom(state.dstep, -1)); };
 $("jform").addEventListener("submit", e => {
   e.preventDefault();
   const st = STEPS[state.step];
@@ -1213,10 +1220,15 @@ $("jform").addEventListener("submit", e => {
     const DR = deepReading();
     if(DR) saveRecord("quick", {email:"", name:"", input:`Deeper journey choices: ${state.game.deep.choices.map((j,i) => JOURNEY[i].theme + " → " + JOURNEY[i].opts[j].t).join("; ")}`, output:`Deeper reading: ${DR.title}\n${DR.reflection}\n${DR.message}\n${DR.affirm}\n${DR.action}`});
   }
+  goTo(stepFrom(state.step, 1));
+});
+$("d_form").addEventListener("submit", e => {
+  e.preventDefault();
+  const st = STEPS[state.dstep];
   if(st.key === "finish"){
     const em = state.profile.email.trim();
-    if(em && !validEmail(em)) return $("jerr").textContent = "That email doesn't look quite right. Fix it or leave the box empty.";
-    if(em && !state.profile.consent) return $("jerr").textContent = "Tick the box to save your email, or leave the email empty.";
+    if(em && !validEmail(em)) return $("d_jerr").textContent = "That email doesn't look quite right. Fix it or leave the box empty.";
+    if(em && !state.profile.consent) return $("d_jerr").textContent = "Tick the box to save your email, or leave the email empty.";
     if(em){
       try{ localStorage.setItem("pp_email", em); }catch{}
       if(!$("askEmail").value) $("askEmail").value = em;
@@ -1225,7 +1237,7 @@ $("jform").addEventListener("submit", e => {
     if(!$("fName").value) $("fName").value = state.profile.name;
     return generate();
   }
-  goTo(stepFrom(state.step, 1));
+  goDeep(stepFrom(state.dstep, 1));
 });
 
 /* ---------- Claude & database ---------- */
@@ -1290,7 +1302,7 @@ ${data}`;
 
 async function generate(){
   const p = state.profile, sg = signFor(p.birth);
-  $("nextBtn").disabled = true; $("backBtn").disabled = true;
+  $("d_nextBtn").disabled = true; $("d_backBtn").disabled = true;
   const sec = $("readingSec"), out = $("reading");
   sec.hidden = false;
   out.innerHTML = `<div class="loading"><div class="orb"></div><h3>Weaving your reading…</h3><p class="muted">Breathe slowly while the light gathers. This takes about half a minute.</p></div>`;
@@ -1304,7 +1316,7 @@ async function generate(){
   }
   if(!reading || typeof reading !== "object" || !Array.isArray(reading.steps)) { reading = fallbackReading(); source = "guide"; }
   renderReading(reading, sg);
-  $("nextBtn").disabled = false; $("backBtn").disabled = false;
+  $("d_nextBtn").disabled = false; $("d_backBtn").disabled = false;
   saveRecord("reading", {email:p.email.trim(), name:p.name, pronouns:p.pronouns, sign:sg ? sg.name : "", input, output:JSON.stringify(reading), source});
 }
 
@@ -1736,7 +1748,9 @@ $("heroArt").innerHTML = drawArt("prism path · light for all").svg;
 function snap(){ try{ window.claude?.hot?.snapshot?.(() => state); }catch{} }
 function start(d){
   if(d && d.profile && d.ans){ state = {...state, ...d}; STEPS.forEach(s => { if(s.chips && !state.ans[s.key]) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; }); if(state.step >= STEPS.length) state.step = 0; }
-  renderStep();
+  if(!(state.dstep > QUICK_LAST) || state.dstep >= STEPS.length) state.dstep = DEEP_START;
+  if(state.step > QUICK_LAST) state.step = QUICK_LAST;
+  renderStep("j"); renderStep("d");
   if(state.words) for(const [id, v] of Object.entries(state.words)) if($(id)) $(id).value = v;
 }
 const hot = window.claude?.hot;
