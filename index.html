@@ -43,7 +43,7 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>Prism Path</a>
-  <div class="links"><a href="#journey">Reflection</a><a href="#ask">Ask</a><a href="#elements">Elements</a><a href="#donate">Give</a><a href="#followup">Talk with us</a></div>
+  <div class="links"><a href="#journey">Reflection</a><a href="#words">Your words</a><a href="#ask">Ask</a><a href="#elements">Elements</a><a href="#donate">Give</a><a href="#followup">Talk with us</a></div>
 </div></nav>
 
 <style>
@@ -196,6 +196,26 @@ nav .links a:hover{color:var(--ink)}
 </style>
 <section id="readingSec" class="wrap" hidden>
   <article class="card reading" id="reading" aria-live="polite"></article>
+</section>
+
+<style>
+#words{padding:40px 0}
+.wcard{padding:clamp(20px,4vw,40px);max-width:860px;margin:0 auto}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+@media(max-width:700px){.wgrid{grid-template-columns:1fr}}
+</style>
+<section id="words" class="wrap">
+  <div class="card wcard">
+    <h2>In your own words</h2>
+    <p class="muted">A quiet space to reflect. Finish whichever sentences call to you and skip the rest. There's no reading attached, just the power of putting your truth into words.</p>
+    <form id="wordsForm" novalidate>
+      <div class="wgrid" id="wordsBody"></div>
+      <div class="row2"><div><label for="wEmail">Email (optional)</label><input id="wEmail" type="email" autocomplete="email" placeholder="Add it to keep your reflections with your name"></div></div>
+      <div class="err" id="wErr" role="alert"></div>
+      <div class="nav2" style="justify-content:flex-start"><button class="btn" type="submit" id="wSave">Save my reflections</button><button class="btn ghost" type="button" id="wCopy">Copy my words</button></div>
+    </form>
+    <div class="thanks" id="wThanks" hidden style="margin-top:16px">Thank you for your honesty. Your words are saved. Come back anytime to write again; naming your truth is a healing practice of its own.</div>
+  </div>
 </section>
 
 <style>
@@ -946,11 +966,10 @@ const STEPS = [
  {key:"family", name:"Family", glyph:"☽", intro:"Your roots and your chosen circle.",
   chips:["Close family","Chosen family","Partner","Children","Pets","Distant family","Healing old wounds","Caring for a parent","Friends are family","Seeking my people"],
   blanks:["My family, by birth or by choice, is","From the people closest to me, I need more"]},
- {key:"blanks", name:"In your own words"},
  {key:"finish", name:"Last step"}
 ];
 const QUICK_LAST = 4; // index of the quick reading step
-let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
+let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
 STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
 
 const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
@@ -1018,7 +1037,6 @@ function guideLine(key){
     case "threats": return op ? `${op}. I love that for you. Now, what's trying to dim your light?` : "Now, what's trying to dim your light?";
     case "aspirations": return th ? `Naming ${lower(th)} takes away some of its power. Let's dream now.` : "Naming what drains you takes away some of its power. Let's dream now.";
     case "family": return as ? `${as}. Hold that picture close. Now, your people.` : "Hold that dream close. Now, your people.";
-    case "blanks": return `${nm ? nm + ", now" : "Now"} let's put it in your own words. Finish whichever sentences call to you and skip the rest. The more you write, the deeper your reading.`;
     case "finish": return "Thank you for your honesty. One last thing, and it's completely optional.";
   }
   return "";
@@ -1061,17 +1079,12 @@ function renderStep(){
     const bind = (id,k) => $(id).addEventListener("input", e => { state.profile[k] = e.target.value; snap(); if(k === "birth") showSign(true); });
     bind("pName","name"); bind("pPron","pronouns"); bind("pBirth","birth");
     showSign(false);
-  } else if(st.key === "blanks"){
-    body.innerHTML = guide + STEPS.filter(s => s.blanks).map(s => `<div class="bgroup"><h4><span class="glyph">${s.glyph}${VS}</span> ${esc(s.name)}</h4>
-      ${s.blanks.map((b,i) => `<label class="blank" for="b_${s.key}_${i}"><span>${esc(b)}…</span><textarea id="b_${s.key}_${i}" rows="2" data-k="${s.key}" data-i="${i}" placeholder="finish the sentence">${esc(state.ans[s.key].text[i])}</textarea></label>`).join("")}</div>`).join("");
-    body.querySelectorAll("textarea").forEach(t => t.oninput = () => { state.ans[t.dataset.k].text[+t.dataset.i] = t.value; snap(); });
   } else if(st.key === "finish"){
     const p = state.profile, sg = signFor(p.birth), sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
     const chosen = [sc && sc.art, cr && cr.art, li && li.art].filter(Boolean).map(a => `<div class="mini">${a}</div>`).join("");
-    const written = STEPS.filter(s => s.blanks).reduce((n,s) => n + state.ans[s.key].text.filter(t => t.trim()).length, 0);
     body.innerHTML = guide + `<div class="steptitle"><span class="glyph">${sg ? sg.glyph : "✧"}</span><h3>${sg ? esc(sg.name) + ", your full reading is ready to be woven." : "Your full reading is ready to be woven."}</h3></div>
     ${chosen ? `<div class="minis">${chosen}</div>` : ""}
-    <p class="muted" style="margin-top:0">${written} sentence${written === 1 ? "" : "s"} in your own words, plus everything you tapped.</p>
+    <p class="muted" style="margin-top:0">Your pictures, your game, your journey and everything you tapped will shape your full reading.</p>
     <label for="pEmail">Email (optional)</label><input id="pEmail" type="email" autocomplete="email" placeholder="Add it if you'd like us to keep your reading with your name or follow up" value="${esc(p.email)}">
     <label class="check"><input type="checkbox" id="pOk" ${p.consent?"checked":""}> If I add my email, it can be saved with my reading in Prism Path's log.</label>
     <p class="small muted">Your answers help us improve Prism Path and are kept in our private log.</p>`;
@@ -1175,8 +1188,7 @@ function profileText(){
   const DR = deepReading();
   if(DR) t += `Deeper journey: ${DR.reflection} Their deeper reading was "${DR.title}": ${DR.message}\n`;
   STEPS.filter(s => s.blanks).forEach(s => { const a = state.ans[s.key];
-    t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`;
-    s.blanks.forEach((b,i) => t += `${b}… ${a.text[i].trim() || "(left blank)"}\n`); });
+    t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`; });
   return t;
 }
 
@@ -1318,6 +1330,28 @@ function renderReading(R, sg){
 }
 
 /* ---------- Ask a question ---------- */
+/* ---------- In your own words (standalone) ---------- */
+$("wordsBody").innerHTML = STEPS.filter(s => s.blanks).map(s => `<div class="bgroup"><h4><span class="glyph">${s.glyph}${VS}</span> ${esc(s.name)}</h4>
+  ${s.blanks.map((b,i) => `<label class="blank" for="w_${s.key}_${i}"><span>${esc(b)}…</span><textarea id="w_${s.key}_${i}" rows="2" data-w placeholder="finish the sentence"></textarea></label>`).join("")}</div>`).join("");
+document.querySelectorAll("[data-w]").forEach(el => el.addEventListener("input", () => { state.words[el.id] = el.value; snap(); }));
+function wordsText(){
+  return STEPS.filter(s => s.blanks).flatMap(s => s.blanks.map((b,i) => { const v = ($("w_" + s.key + "_" + i).value || "").trim(); return v ? `${b} ${v}` : ""; })).filter(Boolean).join("\n");
+}
+$("wordsForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const txt = wordsText(), em = $("wEmail").value.trim();
+  if(!txt) return $("wErr").textContent = "Finish at least one sentence first.";
+  if(em && !validEmail(em)) return $("wErr").textContent = "That email doesn't look quite right. Fix it or leave it empty.";
+  $("wErr").textContent = ""; $("wSave").disabled = true;
+  await saveRecord("words", {email:em, name:"", input:"In your own words", output:txt});
+  $("wSave").disabled = false; $("wThanks").hidden = false;
+});
+$("wCopy").onclick = async () => {
+  const txt = wordsText();
+  if(!txt) return $("wErr").textContent = "Finish at least one sentence first.";
+  try{ await navigator.clipboard.writeText(txt); $("wCopy").textContent = "Copied ✓"; }catch{ $("wCopy").textContent = "Copy isn't available here"; }
+};
+
 /* ---------- Suggested questions: in-depth answers ---------- */
 const FAQ = [
  {q:"How do I start meditating?", lead:"Start small, choose one anchor for attention, and treat wandering as the practice itself rather than a failure.",
@@ -1628,6 +1662,7 @@ function snap(){ try{ window.claude?.hot?.snapshot?.(() => state); }catch{} }
 function start(d){
   if(d && d.profile && d.ans){ state = {...state, ...d}; }
   renderStep();
+  if(state.words) for(const [id, v] of Object.entries(state.words)) if($(id)) $(id).value = v;
 }
 const hot = window.claude?.hot;
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
