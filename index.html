@@ -1103,18 +1103,21 @@ function renderStep(){
       const r = $("react"); r.hidden = false; r.textContent = pickOf(st.key).react; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
       sparkle(b); snap();
     });
+    if(st.key === "scene"){
+      const sg = STEPS.find(s => s.key === "strengths"), sa = state.ans.strengths;
+      body.insertAdjacentHTML("beforeend", `<div class="qtaps"><div class="steptitle"><span class="glyph">${sg.glyph}${VS}</span><h3>And what already shines in you?</h3></div>
+        <p class="muted" style="margin:0">Your strengths. Tap any that feel true.</p>
+        <div class="chips" style="margin-top:10px">${sg.chips.map(c => `<button type="button" class="chip" aria-pressed="${sa.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`);
+      body.querySelectorAll(".qtaps .chip").forEach(b => b.onclick = () => {
+        const c = b.dataset.c, on = sa.chips.includes(c);
+        sa.chips = on ? sa.chips.filter(x => x !== c) : [...sa.chips, c]; b.setAttribute("aria-pressed", !on); if(!on) sparkle(b); snap();
+      });
+    }
   } else if(st.key === "game"){
     body.innerHTML = guide + `<div id="gameHost"></div>`;
     renderGame($("gameHost"));
   } else if(st.key === "quick"){
-    const sg = STEPS.find(s => s.key === "strengths"), sa = state.ans.strengths;
-    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="qtaps"><div class="steptitle"><span class="glyph">${sg.glyph}${VS}</span><h3>Let's go deeper: your strengths</h3></div>
-      <p class="muted" style="margin:0">A few more taps reveal your soul signature and unlock your full reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns. Start here: what already shines in you?</p>
-      <label>Tap any that feel true</label><div class="chips">${sg.chips.map(c => `<button type="button" class="chip" aria-pressed="${sa.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`;
-    body.querySelectorAll(".qtaps .chip").forEach(b => b.onclick = () => {
-      const c = b.dataset.c, on = sa.chips.includes(c);
-      sa.chips = on ? sa.chips.filter(x => x !== c) : [...sa.chips, c]; b.setAttribute("aria-pressed", !on); if(!on) sparkle(b); snap();
-    });
+    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> A few more taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
     const dg = body.querySelector(".dread .garch"); if(dg) sparkle(dg);
   } else if(st.key === "about"){
     const p = state.profile;
