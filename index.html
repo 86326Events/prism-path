@@ -914,18 +914,20 @@ function deepReading(){
   const reflection = `On your journey you ${did.slice(0,-1).join(", ")} and ${did[did.length-1]}. ${count} of your 6 choices walked the path of ${A.name.replace(/^The /, "the ")}, ${A.power.toLowerCase()}.`;
   return {n, title, message, affirm, action, reflection, A};
 }
+function deepCardHtml(){
+  const R = deepReading(); if(!R) return "";
+  return `<div class="dread pop" style="margin-top:18px"><div class="dhead"><span class="garch glyph" style="background:${R.A.color}">${R.A.glyph}${VS}</span>
+    <div><p class="small muted" style="margin:0">Your deeper reading</p><h3>${esc(R.title)}</h3></div></div>
+    <p class="muted">${esc(R.reflection)}</p><p class="dmsg">${esc(R.message)}</p>
+    <p class="qaff">“${esc(R.affirm)}”</p><p style="margin-bottom:0"><b>Try this:</b> ${esc(R.action)}</p></div>`;
+}
 function renderDeep(host){
   const D = state.game.deep, i = D.answers.length, cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff","#a99bff"];
   const meter = `<div class="meter" aria-label="${i} of 6 steps">${JOURNEY.map((s,j) => `<span style="${j < i ? `background:${cols[j]}` : ""}"${j === i && !D.reacted ? ' class="now"' : ""}>${s.glyph}${VS}</span>`).join("")}</div>`;
   if(i >= JOURNEY.length && !D.reacted){
     if(!D.pick){ D.pick = pickDeep(); snap(); }
-    const R = deepReading();
-    host.innerHTML = meter + `<div class="dread pop"><div class="dhead"><span class="garch glyph" style="background:${R.A.color}">${R.A.glyph}${VS}</span>
-      <div><p class="small muted" style="margin:0">Your deeper reading</p><h3>${esc(R.title)}</h3></div></div>
-      <p class="muted">${esc(R.reflection)}</p><p class="dmsg">${esc(R.message)}</p>
-      <p class="qaff">“${esc(R.affirm)}”</p><p><b>Try this:</b> ${esc(R.action)}</p>
-      <button type="button" class="btn" id="dDone" style="margin-top:6px">Continue</button></div>`;
-    sparkle(host.querySelector(".garch"));
+    host.innerHTML = meter + `<div class="dread pop"><h3>Your journey is complete</h3><p class="muted">Your quick reading and your deeper reading are waiting for you.</p>
+      <button type="button" class="btn" id="dDone">See my readings</button></div>`;
     $("dDone").onclick = () => $("jform").requestSubmit();
     return;
   }
@@ -933,11 +935,15 @@ function renderDeep(host){
   host.innerHTML = meter + `<div class="scenario pop"><p class="gtheme"><span class="glyph">${sc.glyph}${VS}</span> Step ${idx+1} of 6 · ${esc(sc.theme)}</p>
     <h3>${esc(sc.story)}</h3>
     <div class="opts">${sc.opts.map((o,j) => `<button type="button" class="opt" data-j="${j}" ${D.reacted ? "disabled" : ""} aria-pressed="${D.reacted && j === D.choices[idx]}"><b>${"ABCD"[j]}</b><span>${esc(o.t)}</span></button>`).join("")}</div>
-    ${D.reacted ? `<div class="react pop">${esc(sc.opts[D.choices[idx]].r)}</div><button type="button" class="btn" id="dNext" style="margin-top:12px">${i >= JOURNEY.length ? "Receive my deeper reading" : "Continue the journey"}</button>` : ""}</div>`;
+    ${D.reacted ? `<div class="react pop">${esc(sc.opts[D.choices[idx]].r)}</div><button type="button" class="btn" id="dNext" style="margin-top:12px">${i >= JOURNEY.length ? "See my readings" : "Continue the journey"}</button>` : ""}</div>`;
   host.querySelectorAll(".opt").forEach(b => b.onclick = () => {
     const j = +b.dataset.j; D.answers.push(sc.opts[j].a); D.choices.push(j); D.reacted = true; snap(); renderDeep(host); sparkle(host.querySelector(`.opt[data-j="${j}"]`));
   });
-  const nx = $("dNext"); if(nx) nx.onclick = () => { D.reacted = false; snap(); renderDeep(host); };
+  const nx = $("dNext"); if(nx) nx.onclick = () => {
+    D.reacted = false;
+    if(D.answers.length >= JOURNEY.length){ if(!D.pick) D.pick = pickDeep(); snap(); return $("jform").requestSubmit(); }
+    snap(); renderDeep(host);
+  };
 }
 
 /* ---------- Questionnaire ---------- */
@@ -1030,7 +1036,7 @@ function renderQuick(){
     <p><b>Your tiny ritual:</b> ${esc(q.ritual)}</p>
     ${R ? `<div class="qarch"><span class="glyph" style="background:${R.color}">${R.glyph}${VS}</span><div><b>${esc(R.name)}</b>: ${esc(R.power.toLowerCase())}.${R.el === q.el ? ` Your archetype and your scene share ${lower(q.el)} energy, a strong sign you're on your path.` : ` Your ${lower(R.el)} archetype balances your ${lower(q.el)} scene beautifully.`}<br><span class="muted">${esc(R.practice)}</span></div></div>` : ""}
     <p class="small muted"><span class="glyph" style="color:${el.c}">${el.g}</span> ${esc(q.el)}: ${esc(el.t)}</p></div></div>
-    <div class="deeper"><b>Want the full reading?</b> A few taps and some fill-in-the-blank sentences unlock a longer reading with your sign, crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
+`;
 }
 
 function soulSignature(){
@@ -1099,7 +1105,8 @@ function renderStep(){
     body.innerHTML = guide + `<div id="gameHost"></div>`;
     renderGame($("gameHost"));
   } else if(st.key === "quick"){
-    body.innerHTML = guide + renderQuick();
+    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> A few more taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
+    const dg = body.querySelector(".dread .garch"); if(dg) sparkle(dg);
   } else if(st.key === "about"){
     const p = state.profile;
     body.innerHTML = guide + `<h3>What should I call you?</h3>
