@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Path</title>
+<meta name="claude:search" content="Prism Path is an ethereal mind, body and spirit sanctuary website with a guided reflection journey. Visitors answer probing questions about strengths, weaknesses, opportunities, threats, recreation, aspirations and family, then receive a one-page uplifting reading with affirmations, nourishing food ideas, astrology, crystals and metals, steps to follow, and a geometric mandala with hidden suns to find. It also has a question box, donations and a follow-up call request, in a soft rainbow, inclusive style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2fc,#120d26);--card:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.055));--ink:light-dark(#1d1638,#f4effe);--soft:light-dark(#574f74,#bcb2da);--line:light-dark(rgba(70,40,130,.16),rgba(255,255,255,.13));--acc:light-dark(#b8246f,#ff94cb);--sky:light-dark(#1b7fae,#7fd6ff);--sun:light-dark(#b07a00,#ffd66b);--spec:linear-gradient(90deg,#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 15% 20%,rgba(255,143,177,.28),transparent 70%),radial-gradient(35% 30% at 85% 15%,rgba(127,214,255,.26),transparent 70%),radial-gradient(45% 40% at 70% 85%,rgba(169,155,255,.25),transparent 70%),radial-gradient(30% 30% at 20% 85%,rgba(142,230,166,.2),transparent 70%);filter:blur(30px);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) rotate(6deg)}}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.5vw,44px)}h3{font-size:24px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;font:800 15.5px "Nunito Sans",sans-serif;cursor:pointer;color:#1d1638;background:var(--spec);text-decoration:none;box-shadow:0 6px 24px rgba(169,155,255,.35)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;font:16px "Nunito Sans",sans-serif;color:var(--ink);background:light-dark(#fff,rgba(255,255,255,.06));border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:92px;resize:vertical}
+label{font-weight:600;display:block;margin:14px 0 6px}
+.muted{color:var(--soft)}.small{font-size:14px}
+.glyph{font-family:"Segoe UI Symbol","Noto Sans Symbols","Apple Symbols",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:light-dark(rgba(247,242,252,.8),rgba(18,13,38,.75));backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:62px;flex-wrap:wrap}
+.logo{font:600 26px "Cormorant Garamond",serif;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff,#ff8fb1)}
+nav .links{display:flex;gap:16px;margin-left:auto;overflow-x:auto}
+nav .links a{color:var(--soft);text-decoration:none;font-weight:600;white-space:nowrap;padding:10px 0}
+nav .links a:hover{color:var(--ink)}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>Prism Path</a>
+  <div class="links"><a href="#journey">Reflection</a><a href="#ask">Ask</a><a href="#elements">Elements</a><a href="#donate">Give</a><a href="#followup">Talk with us</a></div>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center;padding:48px 0 40px}
+.hero h1{font-size:clamp(40px,6.4vw,66px)}
+.hero p.lead{font-size:19px;color:var(--soft);max-width:34em}
+.hero .art{aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 90px rgba(169,155,255,.45),0 0 0 1px var(--line)}
+.hero .art svg{width:100%;height:100%;display:block;animation:spin 180s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.tags span{padding:6px 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;background:var(--card)}
+.welcome{font-size:15px;color:var(--soft);margin-top:18px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero .art{max-width:420px;width:82%;margin:0 auto;order:-1}}
+</style>
+<header id="top" class="wrap hero">
+  <div>
+    <h1>Light for your mind, body and spirit</h1>
+    <p class="lead">Answer a gentle set of searching questions and receive a one-page reading made only for you: words to speak to yourself, food for body and soul, your stars and stones, clear steps, and a living mandala to meditate on.</p>
+    <div class="tags"><span>Meditation</span><span>Healing</span><span>Horoscopes</span><span>Focus</span><span>Self-growth</span><span>Enlightenment</span><span>Natural elements</span><span>Crystals</span><span>Minerals &amp; metals</span></div>
+    <a class="btn" href="#journey">Begin your reflection</a> <a class="btn ghost" href="#ask">Ask a question</a>
+    <p class="welcome">Every identity, every love and every chosen family is sacred here.</p>
+  </div>
+  <div class="art" id="heroArt" aria-label="Rotating rainbow geometric mandala"></div>
+</header>
+
+<style>
+#journey{padding:30px 0 50px}
+.jcard{padding:clamp(20px,4vw,40px);max-width:860px;margin:0 auto}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.prog b{display:block;height:100%;background:var(--spec);width:0;transition:width .4s}
+.steplabel{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 15px;font:600 15px "Nunito Sans",sans-serif;cursor:pointer;min-height:42px}
+.chip[aria-pressed=true]{background:var(--spec);color:#1d1638;border-color:transparent}
+.nav2{display:flex;gap:10px;justify-content:space-between;margin-top:26px;flex-wrap:wrap}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.err{color:var(--acc);font-weight:600;min-height:1.4em;margin-top:10px}
+.steptitle{display:flex;align-items:center;gap:12px}
+.steptitle .glyph{font-size:30px;color:var(--acc)}
+.loading{text-align:center;padding:40px 10px}
+.loading .orb{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(#ff8fb1,#ffb86b,#ffe27a,#8ee6a6,#7fd6ff,#a99bff,#f5a3ff,#ff8fb1);animation:spin 3s linear infinite,pulse 2s ease-in-out infinite;filter:blur(2px)}
+@keyframes pulse{50%{transform:scale(.88) rotate(180deg);opacity:.7}}
+</style>
+<section id="journey" class="wrap">
+  <h2 style="text-align:center">Your reflection journey</h2>
+  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Nine short steps. Answer honestly; there are no wrong answers. The more truth you bring, the more personal your reading becomes.</p>
+  <div class="card jcard">
+    <div class="steplabel"><span id="stepName">About you</span><span id="stepCount">Step 1 of 9</span></div>
+    <div class="prog"><b id="progBar"></b></div>
+    <form id="jform" novalidate>
+      <div id="stepBody"></div>
+      <div class="err" id="jerr" role="alert"></div>
+      <div class="nav2"><button type="button" class="btn ghost" id="backBtn">Back</button><button type="submit" class="btn" id="nextBtn">Continue</button></div>
+    </form>
+  </div>
+</section>
+
+<style>
+#readingSec{padding:10px 0 50px}
+.reading{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px);position:relative;overflow:hidden}
+.reading::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--spec)}
+.rhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.rhead .bigglyph{font-size:62px;line-height:1;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--spec);color:#1d1638}
+.rhead h2{margin:0}
+.rmeta{color:var(--soft);font-weight:600;font-size:15px}
+.opening{font:italic 500 23px/1.4 "Cormorant Garamond",serif;margin:14px 0 22px}
+.artwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;margin:8px 0 26px}
+.artbox{border-radius:20px;overflow:hidden;position:relative;box-shadow:0 10px 50px rgba(169,155,255,.35)}
+.artbox svg{display:block;width:100%;height:auto}
+.artbox.breathe svg{animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}}
+.breathcue{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 20px "Cormorant Garamond",serif;color:#fff;text-shadow:0 1px 8px #000;pointer-events:none}
+.sun{cursor:pointer}
+.sun.found .ray,.sun.found .core{fill:#ffe27a;stroke:#ffe27a;opacity:1!important}
+.sun.found{filter:drop-shadow(0 0 6px #ffe27a)}
+.focal-list{margin:0;padding:0;list-style:none}
+.focal-list li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.focal-list li b.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#1d1638}
+.suncount{display:flex;align-items:center;gap:10px;font-weight:800;margin:14px 0 6px;color:var(--sun)}
+.energy{padding:14px 18px;border-radius:16px;background:light-dark(rgba(255,226,122,.35),rgba(255,214,107,.12));border:1px solid light-dark(rgba(176,122,0,.3),rgba(255,214,107,.3));font-weight:600;margin:12px 0}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.rblock{padding:20px;border-radius:18px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.03))}
+.rblock h3{display:flex;gap:10px;align-items:center}
+.rblock h3 .glyph{color:var(--acc);font-size:26px}
+.rblock ul{margin:8px 0 0;padding-left:20px}.rblock li{margin:5px 0}
+.affirm{list-style:none;padding:0!important}
+.affirm li{font:italic 500 20px/1.35 "Cormorant Garamond",serif;padding:6px 0 6px 14px;border-left:3px solid;border-image:var(--spec) 1}
+.stones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.stones div{text-align:center;padding:12px 6px;border-radius:14px;background:light-dark(rgba(169,155,255,.12),rgba(169,155,255,.1))}
+.stones small{display:block;color:var(--soft);font-weight:600}
+.stones b{font-size:16px}
+.steps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps li .glyph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--spec);color:#1d1638}
+.closing{text-align:center;font:italic 500 24px/1.4 "Cormorant Garamond",serif;margin:28px auto 6px;max-width:30em}
+.ractions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.disc{font-size:13.5px;color:var(--soft);margin-top:20px;text-align:center}
+@media(max-width:760px){.artwrap,.rgrid{grid-template-columns:1fr}}
+</style>
+<section id="readingSec" class="wrap" hidden>
+  <article class="card reading" id="reading" aria-live="polite"></article>
+</section>
+
+<style>
+#ask{padding:40px 0}
+.askgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.askcard{padding:clamp(20px,3.5vw,34px)}
+.answer{white-space:pre-wrap;font-size:17px;min-height:3em}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+@media(max-width:800px){.askgrid{grid-template-columns:1fr}}
+</style>
+<section id="ask" class="wrap">
+  <div class="askgrid">
+    <div>
+      <h2>Ask about your mind, body or spirit</h2>
+      <p class="muted">Bring any question about meditation, focus, healing habits, your sign, crystals or the elements. You'll get a warm, practical answer in a few moments.</p>
+      <div class="prompts" id="askPrompts"></div>
+    </div>
+    <form class="card askcard" id="askForm" novalidate>
+      <label for="askEmail">Your email</label>
+      <input id="askEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="askQ">Your question</label>
+      <textarea id="askQ" placeholder="How can I quiet my racing thoughts before sleep?" required></textarea>
+      <div class="err" id="askErr" role="alert"></div>
+      <button class="btn" type="submit" id="askBtn">Receive guidance</button>
+      <div id="askOut" hidden style="margin-top:20px"><h3>Guidance</h3><div class="answer" id="askAns"></div></div>
+    </form>
+  </div>
+</section>
+
+<style>
+#elements{padding:40px 0}
+.egrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.ecard{padding:22px}
+.ecard .glyph{font-size:34px;display:block;margin-bottom:6px}
+.zod{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:24px}
+.zod div{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.zod .glyph{font-size:26px;color:var(--acc);margin-right:6px}
+.zod b{font-size:16px}
+</style>
+<section id="elements" class="wrap">
+  <h2>The elements that guide your reading</h2>
+  <p class="muted" style="max-width:42em">Each reading weaves together the four classical elements, your sun sign, and the crystal, mineral and metal traditionally linked with it. Use them as reflective tools: something to hold, look at and return to.</p>
+  <div class="egrid" id="elemGrid"></div>
+  <div class="zod" id="zodGrid"></div>
+</section>
+
+<style>
+#donate{padding:40px 0}
+.dcard{padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+.amts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+@media(max-width:760px){.dcard{grid-template-columns:1fr}}
+</style>
+<section id="donate" class="wrap">
+  <div class="card dcard">
+    <div>
+      <h2>Keep the light shining</h2>
+      <p class="muted">Prism Path is free for everyone. If your reading lifted you, a gift of any size helps keep it open for the next person who needs it.</p>
+    </div>
+    <div>
+      <div class="amts" id="amts"></div>
+      <label for="amtOther">Or choose your own amount (USD)</label>
+      <input id="amtOther" type="number" min="1" step="1" inputmode="numeric" placeholder="25">
+      <div style="margin-top:16px"><a class="btn" id="donateBtn" href="#donate" target="_blank" rel="noopener">Give $22</a></div>
+      <p class="small muted" id="donateNote" style="margin-top:10px">Secure payment opens in a new tab.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#followup{padding:40px 0 60px}
+.fcard{padding:clamp(22px,4vw,40px);max-width:860px;margin:0 auto}
+.thanks{padding:18px;border-radius:16px;background:light-dark(rgba(142,230,166,.3),rgba(142,230,166,.12));font-weight:600}
+</style>
+<section id="followup" class="wrap">
+  <div class="card fcard">
+    <h2>Would you like a follow-up call?</h2>
+    <p class="muted">Tell us what you'd most like to talk about. Each season a few people are selected for a personal follow-up conversation. The clearer you are about what you hope to explore, the better we can match you.</p>
+    <form id="fform" novalidate>
+      <div class="row2">
+        <div><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" required></div>
+        <div><label for="fName">Name or nickname</label><input id="fName" autocomplete="nickname"></div>
+      </div>
+      <label for="fTopic">What would you want to talk about?</label>
+      <textarea id="fTopic" placeholder="I'd love help building a morning meditation habit and understanding what my reading said about family." required></textarea>
+      <div class="row2">
+        <div><label for="fPhone">Phone (optional)</label><input id="fPhone" type="tel" autocomplete="tel"></div>
+        <div><label for="fTimes">Best days and times</label><input id="fTimes" placeholder="Weekday evenings, Mountain time"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="fOk"> I understand selection isn't guaranteed and I'm happy to be contacted if I'm chosen.</label>
+      <div class="err" id="fErr" role="alert"></div>
+      <button class="btn" type="submit" id="fBtn">Request a follow-up</button>
+    </form>
+    <div class="thanks" id="fThanks" hidden>Thank you. Your request is saved. If you're selected, we'll reach out by email. Until then, keep returning to your mandala.</div>
+  </div>
+</section>
+
+<style>
+#keeper{padding:20px 0 50px}
+.kcard{padding:24px}
+.ktable{width:100%;border-collapse:collapse;font-size:14px}
+.ktable th,.ktable td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ktable td.pre{white-space:pre-wrap;max-width:420px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer button{background:none;border:0;color:var(--soft);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+:root{--x:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<section id="keeper" class="wrap" hidden>
+  <div class="card kcard">
+    <h2>Keeper's log</h2>
+    <p class="muted small" id="kStatus">Loading…</p>
+    <div class="nav2" style="justify-content:flex-start;margin:0 0 14px"><button class="btn ghost" id="kCopy" type="button">Copy log as CSV</button><button class="btn ghost" id="kRefresh" type="button">Refresh</button></div>
+    <h3>Readings and questions</h3>
+    <div style="overflow-x:auto"><table class="ktable stack" id="kLogs"><thead><tr><th>When</th><th>Email</th><th>Type</th><th>Input</th><th>Output</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:26px">Follow-up requests</h3>
+    <div style="overflow-x:auto"><table class="ktable stack" id="kFollow"><thead><tr><th>When</th><th>Email</th><th>Name</th><th>Topic</th><th>Phone</th><th>Times</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>Prism Path offers reflection and inspiration, not medical, psychological or financial advice. Keep taking any medication as prescribed and speak with a licensed professional about health concerns. In the US, call or text 988 any time you're in crisis.</span>
+  <span>Your email and answers are saved so we can keep a record of readings and follow up if you ask. <button type="button" id="openKeeper">Keeper's log</button></span>
+</div></footer>
+
+<script>
+{
+/* ---------- Site settings: the keeper can edit these ---------- */
+const DONATE_BASE = "";          // e.g. "https://www.paypal.com/paypalme/YourName" (amount is added) or a Stripe Payment Link
+const DONATE_ADDS_AMOUNT = true; // true for PayPal.me links; false for Stripe Payment Links
+const FORM_ENDPOINT = "";        // optional: a Formspree/Google Apps Script URL used when the page is hosted outside Claude
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const VS = "\uFE0E";
+
+/* ---------- Zodiac & element data ---------- */
+const SIGNS = [
+ ["Aries","♈",[3,21],"Fire","Mars","♂","Carnelian","Pyrite","Iron","courage and bold beginnings","I act with courage and kindness."],
+ ["Taurus","♉",[4,20],"Earth","Venus","♀","Rose quartz","Malachite","Copper","steadiness and sensual presence","I am rooted, worthy and abundant."],
+ ["Gemini","♊",[5,21],"Air","Mercury","☿","Citrine","Fluorite","Silver-toned charm","curiosity and connection","My mind is bright, curious and calm."],
+ ["Cancer","♋",[6,21],"Water","Moon","☽","Moonstone","Selenite","Silver","nurture and deep feeling","My heart is a safe home, for me first."],
+ ["Leo","♌",[7,23],"Fire","Sun","☉","Sunstone","Amber","Gold","radiance and generous joy","I shine, and my light makes room for others."],
+ ["Virgo","♍",[8,23],"Earth","Mercury","☿","Amazonite","Jade","Silver-toned charm","devotion and quiet mastery","I am enough exactly as I grow."],
+ ["Libra","♎",[9,23],"Air","Venus","♀","Lapis lazuli","Rose calcite","Copper","harmony and beauty","I choose balance and I choose myself."],
+ ["Scorpio","♏",[10,23],"Water","Pluto","♇","Obsidian","Smoky quartz","Iron","depth and transformation","I release what's finished and rise renewed."],
+ ["Sagittarius","♐",[11,22],"Fire","Jupiter","♃","Turquoise","Sodalite","Tin","freedom and wisdom-seeking","I expand toward joy and truth."],
+ ["Capricorn","♑",[12,22],"Earth","Saturn","♄","Garnet","Black tourmaline","Pewter","discipline and lasting purpose","I build my life with patience and pride."],
+ ["Aquarius","♒",[1,20],"Air","Uranus","♅","Amethyst","Labradorite","Aluminum","vision and belonging","My uniqueness is my gift to the world."],
+ ["Pisces","♓",[2,19],"Water","Neptune","♆","Aquamarine","Blue lace agate","Tin","compassion and imagination","I flow with intuition and trust my dreams."]
+].map(a => ({name:a[0],glyph:a[1]+VS,start:a[2],el:a[3],planet:a[4],pglyph:a[5]+VS,crystal:a[6],mineral:a[7],metal:a[8],gift:a[9],mantra:a[10]}));
+const ELEMS = {
+ Fire:{g:"△",c:"#ff9a6b",t:"Spark, motivation and courage. Feed it with movement, sunlight and bold creative acts."},
+ Earth:{g:"▽",c:"#8ee6a6",t:"Grounding, body and patience. Feed it with whole foods, bare feet on soil and steady routines."},
+ Air:{g:"△",c:"#7fd6ff",t:"Breath, thought and connection. Feed it with breathwork, journaling and honest conversation."},
+ Water:{g:"▽",c:"#a99bff",t:"Feeling, intuition and flow. Feed it with rest, baths, tears when needed and gentle music."}
+};
+function signFor(dateStr){
+  if(!dateStr) return null;
+  const [, m, d] = dateStr.split("-").map(Number);
+  if(!m || !d) return null;
+  // the sign whose start date is the latest on or before this date (none = Capricorn, early January)
+  const val = m * 100 + d;
+  let best = null, bestVal = -1;
+  for(const s of SIGNS){ const v = s.start[0]*100 + s.start[1]; if(v <= val && v > bestVal){ best = s; bestVal = v; } }
+  return best || SIGNS[9];
+}
+
+/* ---------- Geometric art engine ---------- */
+const HUES = [[345,"rose"],[18,"coral"],[44,"golden"],[100,"lime"],[152,"jade"],[188,"aqua"],[208,"sky"],[244,"iris"],[272,"violet"],[312,"orchid"]];
+function mkRand(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } let a = h >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function drawArt(seed, opt = {}){
+  const r = mkRand(seed), C = 300, uid = "a" + Math.floor(r()*1e8);
+  const P = (deg, rad) => [C + rad*Math.sin(deg*Math.PI/180), C - rad*Math.cos(deg*Math.PI/180)];
+  const pick = arr => arr[Math.floor(r()*arr.length)];
+  const base = Math.floor(r()*HUES.length), hue = i => HUES[(base + i) % HUES.length];
+  const f = n => n.toFixed(1);
+  let s = `<svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Layered geometric mandala"><defs>
+  <radialGradient id="${uid}b"><stop offset="0" stop-color="hsl(${hue(0)[0]},85%,90%)"/><stop offset=".45" stop-color="hsl(${hue(3)[0]},55%,42%)"/><stop offset="1" stop-color="hsl(${hue(6)[0]},55%,13%)"/></radialGradient>
+  <filter id="${uid}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="600" height="600" fill="url(#${uid}b)"/>`;
+  // rays
+  const nr = pick([24,36,48]);
+  for(let i=0;i<nr;i++){ const [x,y] = P(i*360/nr, 300); s += `<line x1="300" y1="300" x2="${f(x)}" y2="${f(y)}" stroke="#fff" stroke-opacity=".1"/>`; }
+  // outer rings
+  [285,255,225].forEach((rr,i) => s += `<circle cx="300" cy="300" r="${rr}" fill="none" stroke="hsl(${hue(i+2)[0]},90%,85%)" stroke-opacity=".35" stroke-dasharray="${i?'3 6':'none'}"/>`);
+
+  // focal point positions
+  const a0 = r()*360, radii = [118,168,208,242].sort(() => r() - .5);
+  const focals = [{deg:0, rad:0}];
+  for(let k=1;k<=4;k++) focals.push({deg:(a0 + k*90 + (r()-.5)*36) % 360, rad:radii[k-1]});
+  focals.forEach((fp,i) => { const [x,y] = P(fp.deg, fp.rad); fp.x = x; fp.y = y; fp.hue = hue(i*2+1); fp.sides = 4 + i; fp.layer = i===0 ? "center" : (i<=2 ? "under" : "over"); });
+  const focalSvg = (fp,i) => { const h = fp.hue[0]; let g = `<g filter="url(#${uid}g)">`;
+    g += `<circle cx="${f(fp.x)}" cy="${f(fp.y)}" r="25" fill="hsl(${h},95%,72%)" fill-opacity=".55" stroke="#fff" stroke-opacity=".8"/>`;
+    g += `<circle cx="${f(fp.x)}" cy="${f(fp.y)}" r="16" fill="none" stroke="hsl(${h},100%,92%)" stroke-width="1.5"/>`;
+    let pts = []; for(let j=0;j<fp.sides;j++){ const ang = j*2*Math.PI/fp.sides; pts.push(f(fp.x + 11*Math.sin(ang)) + "," + f(fp.y - 11*Math.cos(ang))); }
+    g += `<polygon points="${pts.join(" ")}" fill="hsl(${h},90%,58%)" stroke="#fff" stroke-width="1"/><circle cx="${f(fp.x)}" cy="${f(fp.y)}" r="3" fill="#fff"/></g>`; return g; };
+
+  // under-layer focal points
+  focals.forEach((fp,i) => { if(fp.layer === "under") s += focalSvg(fp,i); });
+  // petals
+  const np = pick([8,10,12,16]);
+  for(let i=0;i<np;i++){ const h = hue(i%5)[0]; s += `<ellipse cx="300" cy="135" rx="${f(26+r()*14)}" ry="118" transform="rotate(${f(i*360/np)} 300 300)" fill="hsl(${h},85%,72%)" fill-opacity=".26" stroke="#fff" stroke-opacity=".35"/>`; }
+  // flower of life
+  for(let i=0;i<12;i++){ const [x,y] = P(i*30, 108); s += `<circle cx="${f(x)}" cy="${f(y)}" r="108" fill="none" stroke="hsl(${hue(2)[0]},90%,88%)" stroke-opacity=".35"/>`; }
+  // star polygon
+  const n = pick([7,8,9,12]), k = n===8 ? 3 : pick([2,3]); let d = "";
+  for(let i=0;i<=n;i++){ const [x,y] = P(((i*k)%n)*360/n, 252); d += (i?"L":"M") + f(x) + " " + f(y); }
+  s += `<path d="${d}Z" fill="hsl(${hue(1)[0]},90%,70%)" fill-opacity=".09" stroke="hsl(${hue(1)[0]},100%,85%)" stroke-width="1.6" stroke-opacity=".8"/>`;
+  // hexagram
+  [0,60].forEach((off,j) => { const pts = [0,120,240].map(a => P(a+off, 92).map(f).join(",")).join(" "); s += `<polygon points="${pts}" fill="hsl(${hue(4+j)[0]},85%,70%)" fill-opacity=".22" stroke="#fff" stroke-opacity=".6"/>`; });
+  // over-layer focal points
+  focals.forEach((fp,i) => { if(fp.layer === "over") s += focalSvg(fp,i); });
+  // center focal
+  [44,32,20].forEach((rr,i) => s += `<circle cx="300" cy="300" r="${rr}" fill="hsl(${hue(i*3)[0]},90%,${70+i*6}%)" fill-opacity=".5" stroke="#fff" stroke-opacity=".7"/>`);
+  s += focalSvg(focals[0],0);
+
+  // hidden suns
+  if(opt.suns){
+    focals.forEach((fp,i) => {
+      const ang = r()*Math.PI*2, dist = fp.rad===0 ? 52 : 34, sx = fp.x + dist*Math.cos(ang), sy = fp.y + dist*Math.sin(ang);
+      let rays = ""; for(let j=0;j<8;j++){ const a = j*Math.PI/4; rays += `<line class="ray" x1="${f(sx+3.6*Math.cos(a))}" y1="${f(sy+3.6*Math.sin(a))}" x2="${f(sx+5.6*Math.cos(a))}" y2="${f(sy+5.6*Math.sin(a))}" stroke="hsl(48,100%,80%)" stroke-opacity=".55" stroke-width=".9"/>`; }
+      s += `<g class="sun" data-i="${i}" role="button" tabindex="0" aria-label="Hidden sun"><circle cx="${f(sx)}" cy="${f(sy)}" r="12" fill="transparent"/><circle class="core" cx="${f(sx)}" cy="${f(sy)}" r="2.6" fill="hsl(48,100%,80%)" fill-opacity=".55"/>${rays}</g>`;
+    });
+  }
+  s += "</svg>";
+  // plain-language directions to each focal point
+  const layerWords = {center:"", under:" It rests beneath the petals, so look through them.", over:" It floats on top of the star lines."};
+  const directions = focals.map((fp,i) => {
+    const color = fp.hue[1];
+    if(fp.rad === 0) return {color, hue:fp.hue[0], text:`Begin at the very center, where every line meets. Find the ${color} ${shapeName(fp.sides)} glowing in the middle. Breathe in for 4, out for 6, three times.`};
+    const clock = Math.round(fp.deg/30) % 12 || 12, frac = fp.rad < 150 ? "a third" : fp.rad < 190 ? "halfway" : fp.rad < 225 ? "two-thirds" : "most of the way";
+    return {color, hue:fp.hue[0], text:`Move your eyes toward ${clock} o'clock, ${frac} out from the center, to the ${color} ${shapeName(fp.sides)}.${layerWords[fp.layer]} Hold your gaze for three slow breaths.`};
+  });
+  return {svg:s, directions};
+}
+function shapeName(n){ return ({4:"diamond",5:"pentagon",6:"hexagon",7:"heptagon",8:"octagon"})[n] || "star"; }
+
+/* ---------- Questionnaire ---------- */
+const STEPS = [
+ {key:"about", name:"About you", glyph:"☉"},
+ {key:"strengths", name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
+  chips:["Empathy","Creativity","Resilience","Humor","Leadership","Loyalty","Intuition","Hard work","Curiosity","Adaptability"],
+  qs:["Think of a moment this past year when you felt most capable. What were you doing, and what did it prove about you?","What do people come to you for, even when you never advertise it?"]},
+ {key:"weaknesses", name:"Weaknesses", glyph:"♄", intro:"Your growing edges, held without judgment.",
+  chips:["Overthinking","Procrastination","People-pleasing","Self-criticism","Impatience","Avoiding conflict","Low energy","Perfectionism","Scattered focus","Trouble resting"],
+  qs:["Which habit quietly costs you the most energy each week?","When you fall short, what is the very first sentence your inner voice says to you?"]},
+ {key:"opportunities", name:"Opportunities", glyph:"♃", intro:"The open doors around you.",
+  chips:["New career path","Learning a skill","Community","Creative project","Moving","Healing a relationship","Spiritual practice","Better health","Travel","Starting a business"],
+  qs:["What door is open right now that you haven't walked through yet? What's really stopping you?","Who in your life could help you grow if you simply asked?"]},
+ {key:"threats", name:"Threats", glyph:"♂", intro:"What drains you or puts your peace at risk.",
+  chips:["Stress at work","Money worries","Loneliness","Unsupportive people","Poor sleep","Screen overload","Health concerns","Discrimination","Burnout","Uncertainty"],
+  qs:["What drains you or makes it hard to be fully yourself?","What would you need to protect to keep your peace this season?"]},
+ {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
+  chips:["Walking","Dancing","Music","Art","Gardening","Gaming","Reading","Cooking","Yoga","Hiking","Swimming","Nights out"],
+  qs:["When did you last lose track of time in the best way? What were you doing?","How does your body most like to move, and how often do you let it?"]},
+ {key:"aspirations", name:"Aspirations", glyph:"♅", intro:"The future self who's calling you.",
+  chips:["Inner peace","Love","Purpose","Financial freedom","Creative success","Better health","Spiritual awakening","Confidence","Adventure","Service"],
+  qs:["Picture yourself one year from now, glowing. What changed?","What would you attempt if you knew you couldn't fail?"]},
+ {key:"family", name:"Family", glyph:"☽", intro:"Your roots and your chosen circle.",
+  chips:["Close family","Chosen family","Partner","Children","Pets","Distant family","Healing old wounds","Caring for a parent","Friends are family","Seeking my people"],
+  qs:["Who is your family, by birth, by choice, or both?","What do you need more of, or less of, from the people closest to you?"]},
+ {key:"review", name:"Ready", glyph:"✧"}
+];
+let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}};
+STEPS.forEach(s => { if(s.qs) state.ans[s.key] = {chips:[], text:["",""]}; });
+
+function renderStep(){
+  const st = STEPS[state.step], body = $("stepBody");
+  $("stepName").textContent = st.name;
+  $("stepCount").textContent = `Step ${state.step+1} of ${STEPS.length}`;
+  $("progBar").style.width = ((state.step) / (STEPS.length-1) * 100) + "%";
+  $("backBtn").style.visibility = state.step ? "visible" : "hidden";
+  $("nextBtn").textContent = st.key === "review" ? "Create my reading" : "Continue";
+  $("jerr").textContent = "";
+  if(st.key === "about"){
+    const p = state.profile;
+    body.innerHTML = `<div class="steptitle"><span class="glyph">✧</span><h3>Welcome. Let's begin with you.</h3></div>
+    <div class="row2"><div><label for="pEmail">Email</label><input id="pEmail" type="email" autocomplete="email" required value="${esc(p.email)}"></div>
+    <div><label for="pName">First name or nickname</label><input id="pName" autocomplete="nickname" value="${esc(p.name)}"></div>
+    <div><label for="pPron">Pronouns (optional)</label><input id="pPron" placeholder="she/her, he/him, they/them…" value="${esc(p.pronouns)}"></div>
+    <div><label for="pBirth">Birth date (for your sign)</label><input id="pBirth" type="date" value="${esc(p.birth)}"></div></div>
+    <label class="check"><input type="checkbox" id="pOk" ${p.consent?"checked":""}> I agree that my email, answers and reading will be saved in Prism Path's log.</label>`;
+  } else if(st.key === "review"){
+    const sg = signFor(state.profile.birth);
+    const filled = STEPS.filter(s => s.qs).map(s => { const a = state.ans[s.key]; const n = a.chips.length + a.text.filter(t => t.trim()).length; return `<li><b>${esc(s.name)}</b>: ${n ? n + " insight" + (n>1?"s":"") : "skipped"}</li>`; }).join("");
+    body.innerHTML = `<div class="steptitle"><span class="glyph">${sg ? sg.glyph : "✧"}</span><h3>${sg ? esc(sg.name) + ", your reading is ready to be woven." : "Your reading is ready to be woven."}</h3></div>
+    <p class="muted">Take one deep breath. When you press the button, everything you shared becomes a one-page reading and a mandala made only for you.</p><ul>${filled}</ul>`;
+  } else {
+    const a = state.ans[st.key];
+    body.innerHTML = `<div class="steptitle"><span class="glyph">${st.glyph}${VS}</span><h3>${esc(st.name)}</h3></div><p class="muted" style="margin:0">${esc(st.intro)}</p>
+    <label>Choose any that feel true</label><div class="chips">${st.chips.map(c => `<button type="button" class="chip" aria-pressed="${a.chips.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    ${st.qs.map((q,i) => `<label for="q_${st.key}_${i}">${esc(q)}</label><textarea id="q_${st.key}_${i}" data-i="${i}">${esc(a.text[i])}</textarea>`).join("")}`;
+    body.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const c = b.dataset.c, on = a.chips.includes(c);
+      a.chips = on ? a.chips.filter(x => x !== c) : [...a.chips, c]; b.setAttribute("aria-pressed", !on); snap();
+    });
+    body.querySelectorAll("textarea").forEach(t => t.oninput = () => { a.text[+t.dataset.i] = t.value; snap(); });
+  }
+  if(st.key === "about"){
+    const bind = (id,k,prop="value") => $(id).addEventListener("input", e => { state.profile[k] = e.target[prop]; snap(); });
+    bind("pEmail","email"); bind("pName","name"); bind("pPron","pronouns"); bind("pBirth","birth");
+    $("pOk").addEventListener("change", e => { state.profile.consent = e.target.checked; snap(); });
+  }
+}
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
+$("backBtn").onclick = () => { if(state.step){ state.step--; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"}); } };
+$("jform").addEventListener("submit", e => {
+  e.preventDefault();
+  const st = STEPS[state.step];
+  if(st.key === "about"){
+    if(!validEmail(state.profile.email)) return $("jerr").textContent = "Please enter a valid email so we can save your reading.";
+    if(!state.profile.consent) return $("jerr").textContent = "Please tick the box so your reading can be saved.";
+    try{ localStorage.setItem("pp_email", state.profile.email); }catch{}
+    if(!$("askEmail").value) $("askEmail").value = state.profile.email;
+    if(!$("fEmail").value) $("fEmail").value = state.profile.email;
+  }
+  if(st.key === "review") return generate();
+  state.step++; renderStep(); snap(); $("journey").scrollIntoView({behavior:"smooth"});
+});
+
+/* ---------- Claude & database ---------- */
+let samplerP = (async () => { try{ return await window.claude?.use?.("sample") ?? null; }catch{ return null; } })();
+let dbP = (async () => { try{ return await window.claude?.use?.("db") ?? null; }catch{ return null; } })();
+let userP = (async () => { try{ return await window.claude?.use?.("user") ?? null; }catch{ return null; } })();
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+
+async function saveRecord(kind, record){
+  const at = Date.now(), entry = {kind, at, ...record};
+  try{
+    const db = await withTimeout(dbP, 8000), user = await withTimeout(userP, 8000);
+    if(db && user){
+      const uid = await user.id();
+      await db.doc(`${kind === "followup" ? "followups" : "logs"}/${uid}`).set({email:record.email || "", name:record.name || "", lastAt:at, lastKind:kind});
+      await db.doc(`${kind === "followup" ? "followups" : "logs"}/${uid}/entries/${at}`).set(entry);
+      return true;
+    }
+  }catch(err){ console.warn("db save failed", err); }
+  if(FORM_ENDPOINT){ try{ await fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({...entry, _subject:`Prism Path ${kind} from ${record.email || "visitor"}`, _replyto:record.email || ""})}); return true; }catch{} }
+  try{ const k = "pp_log", arr = JSON.parse(localStorage.getItem(k) || "[]"); arr.push(entry); localStorage.setItem(k, JSON.stringify(arr.slice(-50))); }catch{}
+  return false;
+}
+
+function profileText(){
+  const p = state.profile, sg = signFor(p.birth);
+  let t = `Name: ${p.name || "friend"}\nPronouns: ${p.pronouns || "not given"}\nSun sign: ${sg ? `${sg.name} (${sg.el}, ruled by ${sg.planet})` : "unknown"}\n`;
+  STEPS.filter(s => s.qs).forEach(s => { const a = state.ans[s.key];
+    t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`;
+    s.qs.forEach((q,i) => t += `Q: ${q}\nA: ${a.text[i].trim() || "(no answer)"}\n`); });
+  return t;
+}
+
+const READING_PROMPT = data => `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone else. Write an uplifting one-page personal reading from the reflection answers below. Speak directly to the person ("you"), use their name and pronouns if given, affirm all identities and chosen families, and quote or echo their own words where it helps them feel seen.
+
+Rules: be encouraging, concrete and practical. Do not diagnose, give medical, psychological or financial advice, or suggest changing any medication; diet ideas are general whole-food suggestions only. Present astrology, crystals and metals as reflective, symbolic tools. If the answers mention self-harm, suicide or crisis, kindly include in "closing" that they can call or text 988 (US) right away.
+
+Return ONLY JSON with exactly these keys:
+{"title": "a short poetic title for the reading",
+"opening": "2-3 sentences that reflect their strengths and aspirations back to them",
+"swot": {"strength": "1 sentence", "growthEdge": "1 sentence reframing a weakness kindly", "opportunity": "1 sentence", "protection": "1 sentence on guarding against a threat"},
+"selfTalk": ["4 short first-person affirmations that directly answer their inner critic"],
+"selfTalkHow": "1-2 sentences on when and how to say them",
+"bodyFood": ["4 specific nourishing food or drink ideas tied to their energy and element"],
+"spiritFood": ["4 kinds of spiritual food: practices, music, nature, community, play drawn from their recreation answers"],
+"cosmic": "2-3 sentences on how their sun sign, element and ruling planet support them now",
+"stonesHow": "1-2 sentences on how to use their crystal, mineral and metal in a daily ritual",
+"family": "1-2 sentences honoring their family or chosen family",
+"steps": [{"title": "short action", "detail": "1-2 sentences"}] (exactly 6 specific steps mixing self-talk, diet, movement or recreation, meditation, relationships and one aspiration),
+"closing": "1-2 sentence blessing"}
+
+REFLECTION ANSWERS:
+${data}`;
+
+async function generate(){
+  const p = state.profile, sg = signFor(p.birth);
+  $("nextBtn").disabled = true; $("backBtn").disabled = true;
+  const sec = $("readingSec"), out = $("reading");
+  sec.hidden = false;
+  out.innerHTML = `<div class="loading"><div class="orb"></div><h3>Weaving your reading…</h3><p class="muted">Breathe slowly while the light gathers. This takes about half a minute.</p></div>`;
+  sec.scrollIntoView({behavior:"smooth"});
+  const input = profileText();
+  let reading = null, source = "guide";
+  const sample = await withTimeout(samplerP, 6000);
+  if(sample){
+    try{ reading = await sample.json(READING_PROMPT(input), {modelTier:"default"}); source = "claude"; }
+    catch(err){ console.warn(err); reading = null; }
+  }
+  if(!reading || typeof reading !== "object" || !Array.isArray(reading.steps)) { reading = fallbackReading(); source = "guide"; }
+  renderReading(reading, sg);
+  $("nextBtn").disabled = false; $("backBtn").disabled = false;
+  saveRecord("reading", {email:p.email.trim(), name:p.name, pronouns:p.pronouns, sign:sg ? sg.name : "", input, output:JSON.stringify(reading), source});
+}
+
+/* ---------- Fallback reading (used when Claude isn't reachable) ---------- */
+function fallbackReading(){
+  const p = state.profile, sg = signFor(p.birth) || SIGNS[4], A = k => state.ans[k];
+  const first = arr => arr[0] || null, nm = p.name || "beautiful soul";
+  const str = first(A("strengths").chips) || "your resilience", weak = first(A("weaknesses").chips) || "self-doubt";
+  const opp = first(A("opportunities").chips) || "a new beginning", thr = first(A("threats").chips) || "stress";
+  const rec = A("recreation").chips.slice(0,3), asp = first(A("aspirations").chips) || "inner peace";
+  const elFood = {Fire:["Warm ginger and turmeric tea in the morning","Bright peppers, citrus and leafy greens","A handful of nuts or seeds for steady fire","Plenty of water to balance your heat"],
+    Earth:["Roasted root vegetables and whole grains","A colorful plate with beans or lentils","Herbal tea with cinnamon at dusk","Seasonal fruit eaten slowly and mindfully"],
+    Air:["Light, fresh salads with herbs","Omega-rich foods like walnuts or salmon","Peppermint or chamomile tea to settle the mind","Regular meals so energy doesn't scatter"],
+    Water:["Hydrating cucumber, melon and soups","Berries and dark leafy greens","Calming lavender or lemon balm tea","Gentle, warm breakfasts to anchor your day"]}[sg.el];
+  return {
+    title:`${nm}, your ${sg.el.toLowerCase()} is rising`,
+    opening:`${nm}, your ${str.toLowerCase()} is a real and reliable light. You are reaching toward ${asp.toLowerCase()}, and the path is already opening beneath your feet.`,
+    swot:{strength:`${str} is the gift people already feel from you.`, growthEdge:`${weak} is not a flaw; it's an invitation to treat yourself with the same care you give others.`, opportunity:`${opp} is closer than it looks. One small step this week makes it real.`, protection:`Guard your peace from ${thr.toLowerCase()} with gentle boundaries and daily rest.`},
+    selfTalk:[sg.mantra, `I am allowed to grow at my own pace.`, `My ${str.toLowerCase()} is needed in this world.`, `I release ${weak.toLowerCase()} and choose compassion.`],
+    selfTalkHow:"Say these aloud each morning while looking in a mirror, and again whenever your inner critic speaks up.",
+    bodyFood:elFood,
+    spiritFood:[...(rec.length ? rec.map(r => `${r}, with full presence, at least twice a week`) : ["Time outside, barefoot if you can"]), "Five minutes of silent gratitude before sleep", "Music that makes you feel completely yourself"].slice(0,4),
+    cosmic:`As a ${sg.name}, ruled by ${sg.planet}, you carry the gift of ${sg.gift}. Your ${sg.el} element asks you to honor it daily: ${ELEMS[sg.el].t.split(". ")[1] || ""}`,
+    stonesHow:`Hold your ${sg.crystal.toLowerCase()} during morning breaths, keep ${sg.mineral.toLowerCase()} where you work, and wear or carry ${sg.metal.toLowerCase()} as a reminder of your intention.`,
+    family:"The people who truly see you are your family, whether by blood or by choice. Let them in a little more this season.",
+    steps:[
+      {title:"Morning mirror words", detail:"Speak your four affirmations aloud before you check your phone."},
+      {title:"Feed your element", detail:`Add one ${sg.el.toLowerCase()}-balancing food from your list to each day this week.`},
+      {title:"Move with joy", detail:`Choose ${rec[0] ? rec[0].toLowerCase() : "a walk"} three times this week, just for the pleasure of it.`},
+      {title:"Mandala meditation", detail:"Spend five minutes finding each focal point and hidden sun in your artwork."},
+      {title:"Reach toward your circle", detail:"Send one message to someone who makes you feel at home."},
+      {title:"One brave step", detail:`Take one concrete action toward ${opp.toLowerCase()} before the week ends.`}
+    ],
+    closing:"You are loved, you are whole, and your light belongs here."
+  };
+}
+
+/* ---------- Render the reading ---------- */
+const STEP_GLYPHS = ["☉","☽","☿","♀","♂","♃","♄"].map(g => g + VS);
+function list(arr){ return (Array.isArray(arr) ? arr : []).map(x => `<li>${esc(x)}</li>`).join(""); }
+function renderReading(R, sg){
+  const p = state.profile, sign = sg || null, seed = (p.email + "|" + (sign ? sign.name : "") + "|" + Date.now()).toLowerCase();
+  const art = drawArt(seed, {suns:true});
+  const el = sign ? ELEMS[sign.el] : null;
+  const sw = R.swot || {};
+  $("reading").innerHTML = `
+  <div class="rhead"><div class="bigglyph glyph">${sign ? sign.glyph : "✧"}</div>
+    <div><h2>${esc(R.title || "Your reading")}</h2><div class="rmeta">${esc(p.name || "For you")}${p.pronouns ? " · " + esc(p.pronouns) : ""}${sign ? ` · <span class="glyph">${sign.glyph}</span> ${sign.name} · <span class="glyph">${sign.pglyph}</span> ${sign.planet} · ${sign.el}` : ""}</div></div></div>
+  <p class="opening">${esc(R.opening)}</p>
+  <div class="artwrap">
+    <div><div class="artbox" id="artBox">${art.svg}<div class="breathcue" id="breathCue" hidden></div></div>
+      <div class="suncount" aria-live="polite"><span class="glyph">☉${VS}</span><span id="sunCount">Suns found: 0 of 5</span></div>
+      <p class="small muted" style="margin:0">A tiny sun hides beside every focal point. Tap each one when you find it.</p></div>
+    <div><h3>Find your focal points</h3>
+      <ol class="focal-list">${art.directions.map((d,i) => `<li><b class="dot" style="background:hsl(${d.hue},90%,72%)">${i+1}</b><span>${esc(d.text)}</span></li>`).join("")}</ol>
+      <div class="energy">The more energy you dedicate to the art and the words, the more healing they give back to you. Return to this page each day; every visit deepens it.</div>
+      <button class="btn ghost" type="button" id="breatheBtn">Begin breathing meditation</button></div>
+  </div>
+  <div class="rgrid">
+    <div class="rblock"><h3><span class="glyph">✦</span>Your four directions</h3><ul>
+      <li><b>Strength:</b> ${esc(sw.strength)}</li><li><b>Growth edge:</b> ${esc(sw.growthEdge)}</li><li><b>Opportunity:</b> ${esc(sw.opportunity)}</li><li><b>Protection:</b> ${esc(sw.protection)}</li></ul></div>
+    <div class="rblock"><h3><span class="glyph">☿${VS}</span>Positive self-talk</h3><ul class="affirm">${list(R.selfTalk)}</ul><p class="small muted" style="margin:10px 0 0">${esc(R.selfTalkHow)}</p></div>
+    <div class="rblock"><h3><span class="glyph">♀${VS}</span>Food for your body</h3><ul>${list(R.bodyFood)}</ul></div>
+    <div class="rblock"><h3><span class="glyph">☽${VS}</span>Food for your spirit</h3><ul>${list(R.spiritFood)}</ul></div>
+    <div class="rblock"><h3><span class="glyph">${sign ? sign.glyph : "✧"}</span>Your stars</h3><p style="margin:0">${esc(R.cosmic)}</p>
+      ${el ? `<p class="small muted" style="margin:10px 0 0"><span class="glyph" style="color:${el.c}">${el.g}</span> ${esc(sign.el)}: ${esc(el.t)}</p>` : ""}</div>
+    <div class="rblock"><h3><span class="glyph">◈</span>Crystal, mineral &amp; metal</h3>
+      ${sign ? `<div class="stones"><div><small>Crystal</small><b>${esc(sign.crystal)}</b></div><div><small>Mineral</small><b>${esc(sign.mineral)}</b></div><div><small>Metal</small><b>${esc(sign.metal)}</b></div></div>` : ""}
+      <p style="margin:0">${esc(R.stonesHow)}</p></div>
+  </div>
+  <div class="rblock" style="margin-top:18px"><h3><span class="glyph">♃${VS}</span>Your steps toward the light</h3>
+    <ol class="steps">${(R.steps || []).slice(0,7).map((s,i) => `<li><span class="glyph">${STEP_GLYPHS[i % 7]}</span><div><b>${esc(s.title)}</b><br><span class="muted">${esc(s.detail)}</span></div></li>`).join("")}</ol></div>
+  ${R.family ? `<p style="margin-top:18px"><b>Your circle:</b> ${esc(R.family)}</p>` : ""}
+  <p class="closing">${esc(R.closing)}</p>
+  <div class="ractions"><button class="btn" type="button" id="copyReading">Copy my reading</button><a class="btn ghost" href="#followup">Request a follow-up call</a><a class="btn ghost" href="#donate">Give back</a></div>
+  <p class="disc">This reading is for reflection and inspiration only, not medical, psychological or financial advice.</p>`;
+
+  // sun finding
+  const found = new Set();
+  $("reading").querySelectorAll(".sun").forEach(g => {
+    const hit = () => { found.add(g.dataset.i); g.classList.add("found"); $("sunCount").textContent = found.size === 5 ? "All 5 suns found. Your light is fully awake." : `Suns found: ${found.size} of 5`; };
+    g.addEventListener("click", hit); g.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); hit(); } });
+  });
+  // breathing
+  let bt = null;
+  $("breatheBtn").onclick = () => {
+    const box = $("artBox"), cue = $("breathCue");
+    if(bt){ clearInterval(bt); bt = null; box.classList.remove("breathe"); cue.hidden = true; $("breatheBtn").textContent = "Begin breathing meditation"; return; }
+    box.classList.add("breathe"); cue.hidden = false; $("breatheBtn").textContent = "End meditation";
+    let t = 0; const tick = () => { const ph = t % 10; cue.textContent = ph < 4 ? "Breathe in…" : "Breathe out slowly…"; t++; };
+    tick(); bt = setInterval(tick, 1000);
+  };
+  // copy
+  $("copyReading").onclick = async () => {
+    const txt = [R.title, "", R.opening, "", "Positive self-talk:", ...(R.selfTalk||[]).map(x => "• " + x), "", "Food for your body:", ...(R.bodyFood||[]).map(x => "• " + x), "", "Food for your spirit:", ...(R.spiritFood||[]).map(x => "• " + x), "", "Your stars: " + R.cosmic, "", "Stones: " + R.stonesHow, "", "Steps:", ...(R.steps||[]).map((s,i) => `${i+1}. ${s.title} — ${s.detail}`), "", R.closing].join("\n");
+    try{ await navigator.clipboard.writeText(txt); $("copyReading").textContent = "Copied ✓"; }catch{ $("copyReading").textContent = "Copy isn't available here"; }
+  };
+}
+
+/* ---------- Ask a question ---------- */
+const PROMPTS = ["How do I start meditating?","Which crystal helps with focus?","How can I calm anxiety naturally?","What does my sign say about love?","How do I build self-confidence?"];
+$("askPrompts").innerHTML = PROMPTS.map(q => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+$("askPrompts").querySelectorAll(".chip").forEach(b => b.onclick = () => { $("askQ").value = b.dataset.q; $("askQ").focus(); });
+try{ const e = localStorage.getItem("pp_email"); if(e){ $("askEmail").value = e; $("fEmail").value = e; } }catch{}
+$("askForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("askEmail").value.trim(), q = $("askQ").value.trim();
+  if(!validEmail(email)) return $("askErr").textContent = "Please enter a valid email.";
+  if(q.length < 4) return $("askErr").textContent = "Please write your question.";
+  $("askErr").textContent = ""; $("askBtn").disabled = true; $("askOut").hidden = false; $("askAns").textContent = "Gathering light…";
+  const sg = signFor(state.profile.birth);
+  const prompt = `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone. Answer the visitor's question in about 150-200 words of warm, plain prose with 3-4 practical steps. Where it fits, weave in positive self-talk, nourishing food, meditation or breath, astrology, crystals, minerals, metals or the four elements as reflective, symbolic tools. Never diagnose or give medical, psychological or financial advice; never suggest stopping or changing medication, and recommend a licensed professional for health concerns. If the question suggests crisis, self-harm or suicide, lead with care and tell them to call or text 988 (US) now. Plain text only, no markdown symbols.${sg ? `\nVisitor's sun sign: ${sg.name}.` : ""}\n\nQuestion: ${q}`;
+  let answer = "";
+  const sample = await withTimeout(samplerP, 6000);
+  if(sample){
+    try{ const r = await sample(prompt, {modelTier:"default", onText:({text}) => { $("askAns").textContent = text; }}); answer = r.text; $("askAns").textContent = answer; }
+    catch(err){ answer = ""; }
+  }
+  if(!answer){
+    answer = "Begin with your breath: inhale for 4, exhale for 6, for two minutes. Then speak one kind sentence to yourself, such as \"I am learning, and that is enough.\" Nourish your body with water and a colorful whole-food meal, and feed your spirit with time outdoors. Hold a calming stone like amethyst while you set one small intention for today. Our guide couldn't be reached just now, so please try again soon for a fuller answer.";
+    $("askAns").textContent = answer;
+  }
+  $("askBtn").disabled = false;
+  try{ localStorage.setItem("pp_email", email); }catch{}
+  saveRecord("question", {email, name:state.profile.name, input:q, output:answer});
+});
+
+/* ---------- Elements section ---------- */
+$("elemGrid").innerHTML = Object.entries(ELEMS).map(([k,v]) => `<div class="card ecard"><span class="glyph" style="color:${v.c}">${v.g}</span><h3>${k}</h3><p class="muted" style="margin:0">${esc(v.t)}</p></div>`).join("");
+$("zodGrid").innerHTML = SIGNS.map(s => `<div><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}</div>`).join("");
+
+/* ---------- Donations ---------- */
+const AMTS = [11,22,33,77];
+let amt = 22;
+$("amts").innerHTML = AMTS.map(a => `<button type="button" class="chip" data-a="${a}" aria-pressed="${a===amt}">$${a}</button>`).join("");
+function setDonate(){
+  const btn = $("donateBtn");
+  btn.textContent = `Give $${amt}`;
+  if(DONATE_BASE){ btn.href = DONATE_ADDS_AMOUNT ? DONATE_BASE.replace(/\/$/,"") + "/" + amt : DONATE_BASE; btn.removeAttribute("aria-disabled"); $("donateNote").textContent = "Secure payment opens in a new tab."; }
+  else { btn.href = "#donate"; btn.setAttribute("aria-disabled","true"); $("donateNote").textContent = "Online giving is opening soon. Thank you for your generous heart."; }
+}
+$("amts").querySelectorAll(".chip").forEach(b => b.onclick = () => { amt = +b.dataset.a; $("amtOther").value = ""; $("amts").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); setDonate(); });
+$("amtOther").addEventListener("input", e => { const v = Math.round(+e.target.value); if(v >= 1){ amt = v; $("amts").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed","false")); setDonate(); } });
+setDonate();
+
+/* ---------- Follow-up ---------- */
+$("fform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("fEmail").value.trim(), topic = $("fTopic").value.trim();
+  if(!validEmail(email)) return $("fErr").textContent = "Please enter a valid email.";
+  if(topic.length < 10) return $("fErr").textContent = "Please share a little about what you'd like to talk about.";
+  if(!$("fOk").checked) return $("fErr").textContent = "Please tick the box to continue.";
+  $("fErr").textContent = ""; $("fBtn").disabled = true;
+  await saveRecord("followup", {email, name:$("fName").value.trim(), topic, phone:$("fPhone").value.trim(), times:$("fTimes").value.trim(), sign:(signFor(state.profile.birth)||{}).name || ""});
+  $("fform").hidden = true; $("fThanks").hidden = false; $("fform").reset();
+});
+
+/* ---------- Keeper's log ---------- */
+let kRows = [];
+async function loadKeeper(){
+  const sec = $("keeper"); sec.hidden = false; $("kStatus").textContent = "Loading…";
+  const db = await withTimeout(dbP, 10000);
+  if(!db){ $("kStatus").textContent = "The log isn't available in this view. Open the page on claude.ai while signed in as its owner."; return; }
+  const when = t => new Date(t).toLocaleString();
+  try{
+    const read = async col => { const top = await db.collection(col).get(); let rows = [];
+      for(const d of top.docs){ const id = d.id || d.ref?.id; if(!id) continue; const sub = await db.collection(`${col}/${id}/entries`).get(); sub.docs.forEach(x => rows.push(x.data())); }
+      return rows.sort((a,b) => b.at - a.at); };
+    const logs = await read("logs"), fol = await read("followups");
+    kRows = [...logs, ...fol];
+    $("kLogs").tBodies[0].innerHTML = logs.map(r => { let out = r.output || ""; try{ const j = JSON.parse(out); out = (j.title || "") + " — " + (j.opening || ""); }catch{}
+      return `<tr><td>${esc(when(r.at))}</td><td>${esc(r.email)}</td><td>${esc(r.kind)}${r.sign ? " · " + esc(r.sign) : ""}</td><td class="pre">${esc(String(r.input||"").slice(0,600))}</td><td class="pre">${esc(out.slice(0,400))}</td></tr>`; }).join("") || `<tr><td colspan="5" class="muted">No readings yet.</td></tr>`;
+    $("kFollow").tBodies[0].innerHTML = fol.map(r => `<tr><td>${esc(when(r.at))}</td><td>${esc(r.email)}</td><td>${esc(r.name)}</td><td class="pre">${esc(r.topic)}</td><td>${esc(r.phone)}</td><td>${esc(r.times)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No follow-up requests yet.</td></tr>`;
+    $("kStatus").textContent = `${logs.length} readings and questions, ${fol.length} follow-up requests.`;
+  }catch(err){ $("kStatus").textContent = "Only the site's keeper can open this log."; }
+}
+$("openKeeper").onclick = () => { location.hash = "keeper"; loadKeeper(); $("keeper").scrollIntoView({behavior:"smooth"}); };
+$("kRefresh").onclick = loadKeeper;
+$("kCopy").onclick = async () => {
+  const cols = ["at","kind","email","name","pronouns","sign","input","output","topic","phone","times","source"];
+  const csv = [cols.join(","), ...kRows.map(r => cols.map(c => `"${String(c === "at" ? new Date(r.at).toISOString() : (r[c] ?? "")).replace(/"/g,'""')}"`).join(","))].join("\n");
+  try{ await navigator.clipboard.writeText(csv); $("kCopy").textContent = "Copied ✓"; }catch{ $("kCopy").textContent = "Copy isn't available here"; }
+};
+if(!window.claude) $("openKeeper").hidden = true; // outside Claude, the log arrives by email from the form service
+if(location.hash === "#keeper") loadKeeper();
+addEventListener("hashchange", () => { if(location.hash === "#keeper") loadKeeper(); });
+
+/* ---------- Hero art & boot ---------- */
+$("heroArt").innerHTML = drawArt("prism path · light for all").svg;
+function snap(){ try{ window.claude?.hot?.snapshot?.(() => state); }catch{} }
+function start(d){
+  if(d && d.profile && d.ans){ state = {...state, ...d}; }
+  renderStep();
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
