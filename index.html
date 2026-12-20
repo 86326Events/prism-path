@@ -224,19 +224,41 @@ nav .links a:hover{color:var(--ink)}
 <style>
 #elements{padding:40px 0}
 .egrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
-.ecard{padding:22px}
+.ecard{padding:22px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ecard:hover,.zod button:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(169,155,255,.35)}
 .ecard .glyph{font-size:34px;display:block;margin-bottom:6px}
+.ecard .nick{font-weight:800;color:var(--acc);font-size:14px}
+.ecard .go,.zod .go{display:block;margin-top:10px;font-weight:800;font-size:14px;color:var(--sky)}
 .zod{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:24px}
-.zod div{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.zod button{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);font:14px/1.45 "Nunito Sans",sans-serif;color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .zod .glyph{font-size:26px;color:var(--acc);margin-right:6px}
 .zod b{font-size:16px}
+.xwrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,6,26,.55);backdrop-filter:blur(6px)}
+.xwrap[hidden]{display:none}
+.xpanel{width:min(640px,100%);max-height:88vh;overflow:auto;background:light-dark(#fbf8ff,#1b1438);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px);position:relative;box-shadow:0 20px 80px rgba(0,0,0,.4);animation:rise .35s ease}
+.xpanel::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:24px 24px 0 0;background:var(--spec)}
+.xtop{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.xtop button{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px "Nunito Sans",sans-serif;cursor:pointer;padding:0 14px}
+.xhead{display:flex;gap:16px;align-items:center;margin:6px 0 10px}
+.xbig{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#1d1638;animation:spin 1s ease}
+.xhead h3{margin:0;font-size:32px}.xhead p{margin:2px 0 0;color:var(--acc);font-weight:800}
+.xvibe{font:italic 500 21px/1.4 "Cormorant Garamond",serif;margin:8px 0 14px}
+.xfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 14px}
+.xfacts div{padding:10px 12px;border-radius:14px;background:light-dark(rgba(169,155,255,.12),rgba(169,155,255,.1));font-size:14px}
+.xfacts small{display:block;color:var(--soft);font-weight:700}
+.xlinks h4{margin:14px 0 6px;font-size:15px}
+.xlinks .chips{margin:0}
+.xlinks .chip{font-size:14px}
+.xplay{margin-top:16px;padding:12px 16px;border-radius:16px;background:light-dark(rgba(255,226,122,.3),rgba(255,214,107,.1));font-weight:600}
 </style>
 <section id="elements" class="wrap">
   <h2>The elements that guide your reading</h2>
-  <p class="muted" style="max-width:42em">Each reading weaves together the four classical elements, your sun sign, and the crystal, mineral and metal traditionally linked with it. Use them as reflective tools: something to hold, look at and return to.</p>
+  <p class="muted" style="max-width:44em">Everything here is connected. Tap an element or a sign to see who it vibes with, what grows it, its season, colors, crystals and spirit animals, then keep tapping to follow the threads.</p>
   <div class="egrid" id="elemGrid"></div>
   <div class="zod" id="zodGrid"></div>
+  <p class="small muted" style="margin-top:14px">Seasons, directions and correspondences differ across traditions; these follow common Western practice and are meant for play and reflection.</p>
 </section>
+<div class="xwrap" id="xwrap" hidden><div class="xpanel" role="dialog" aria-modal="true" aria-labelledby="xTitle" id="xpanel"></div></div>
 
 <style>
 #donate{padding:40px 0}
@@ -964,8 +986,91 @@ $("askForm").addEventListener("submit", async e => {
 });
 
 /* ---------- Elements section ---------- */
-$("elemGrid").innerHTML = Object.entries(ELEMS).map(([k,v]) => `<div class="card ecard"><span class="glyph" style="color:${v.c}">${v.g}</span><h3>${k}</h3><p class="muted" style="margin:0">${esc(v.t)}</p></div>`).join("");
-$("zodGrid").innerHTML = SIGNS.map(s => `<div><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}</div>`).join("");
+/* ---------- Spirit web explorer ---------- */
+const ELX = {
+  Fire:{nick:"The Spark", season:"Summer", dir:"South", time:"High noon", tarot:"Wands", chakra:"Solar plexus", colors:"Gold, red, orange", animal:"Phoenix and lion", sense:"Sight", arch:"spark", friend:"Air", growth:"Water",
+    vibe:"Fire is the friend who shows up with a speaker, a plan and zero chill.", play:"Light a candle and say one bold wish out loud, like you mean it.", foods:"Ginger, chili, citrus, sun-ripened fruit", music:"Drums and anything you can't sit still to"},
+  Earth:{nick:"The Root", season:"Winter", dir:"North", time:"Midnight", tarot:"Pentacles", chakra:"Root", colors:"Forest green, brown, deep gold", animal:"Bear and stag", sense:"Touch", arch:"sage", friend:"Water", growth:"Air",
+    vibe:"Earth is the friend with snacks, a cozy blanket and a five-year plan.", play:"Walk barefoot on grass or soil for five minutes and feel held.", foods:"Root vegetables, whole grains, mushrooms", music:"Acoustic guitar, cello, slow steady rhythms"},
+  Air:{nick:"The Breath", season:"Spring", dir:"East", time:"Dawn", tarot:"Swords", chakra:"Throat and heart", colors:"Sky blue, white, pale yellow", animal:"Owl and butterfly", sense:"Hearing", arch:"seeker", friend:"Fire", growth:"Earth",
+    vibe:"Air is the friend who sends a voice memo with seven brilliant ideas at 1 a.m.", play:"Blow bubbles or fly a kite and let one worry float away with it.", foods:"Fresh herbs, mint, berries, light salads", music:"Flutes, wind chimes, airy vocals"},
+  Water:{nick:"The Flow", season:"Autumn", dir:"West", time:"Dusk", tarot:"Cups", chakra:"Sacral and heart", colors:"Indigo, silver, sea green", animal:"Dolphin and swan", sense:"Taste", arch:"healer", friend:"Earth", growth:"Fire",
+    vibe:"Water is the friend who remembers your feelings better than you do.", play:"Take a bath or shower and imagine the whole day rinsing off you.", foods:"Soups, cucumber, melon, sea vegetables", music:"Piano, rain sounds, ocean waves"}
+};
+const SX = {
+  Aries:{tag:"The first spark of spring. Starts what others only dream about.", animal:"Ram", color:"Cherry red", power:"Fearless beginnings", glow:"Finish one thing before starting the next shiny adventure."},
+  Taurus:{tag:"Velvet, flowers and a perfect playlist. Turns comfort into an art form.", animal:"Bull", color:"Rose and moss green", power:"Loyal, steady devotion", glow:"Let change in a little; growth is also a kind of comfort."},
+  Gemini:{tag:"Two minds, endless tabs open, always the best story at the party.", animal:"Hummingbird", color:"Sunny yellow", power:"Connecting people and ideas", glow:"Pick one thought and let it grow roots."},
+  Cancer:{tag:"A soft heart in a strong shell. Home is wherever they make it.", animal:"Crab", color:"Pearl silver", power:"Nurturing like no one else", glow:"Pour some of that care back into yourself."},
+  Leo:{tag:"Main-character energy with a heart of pure gold.", animal:"Lion", color:"Sunflower gold", power:"Radiant generosity", glow:"Shine even when no one is clapping."},
+  Virgo:{tag:"Notices every detail and quietly makes the world work better.", animal:"Fox", color:"Sage green", power:"Thoughtful mastery", glow:"Done with love beats perfect."},
+  Libra:{tag:"Beauty, balance and a gift for making everyone feel welcome.", animal:"Swan", color:"Blush pink and sky blue", power:"Creating harmony", glow:"Your opinion matters as much as everyone else's."},
+  Scorpio:{tag:"Deep waters, magnetic eyes and a phoenix in the soul.", animal:"Phoenix", color:"Midnight burgundy", power:"Transformation", glow:"Let people in; trust can be earned slowly."},
+  Sagittarius:{tag:"Always packing for the next adventure, inner or outer.", animal:"Horse", color:"Royal purple", power:"Joyful wisdom-seeking", glow:"Wonder can be found right where you are."},
+  Capricorn:{tag:"Climbs every mountain and secretly has the best dry humor.", animal:"Mountain goat", color:"Charcoal and garnet", power:"Patient ambition", glow:"Rest is part of the climb."},
+  Aquarius:{tag:"Ahead of their time and proud to be wonderfully different.", animal:"Otter", color:"Electric blue", power:"Visionary belonging", glow:"Let your heart join your brilliant mind."},
+  Pisces:{tag:"Dreamer, artist, empath. Swims between this world and the next.", animal:"Koi", color:"Seafoam and lavender", power:"Boundless compassion", glow:"Protect your energy like the treasure it is."}
+};
+const OPP = {Aries:"Libra",Taurus:"Scorpio",Gemini:"Sagittarius",Cancer:"Capricorn",Leo:"Aquarius",Virgo:"Pisces"};
+Object.entries({...OPP}).forEach(([a,b]) => OPP[b] = a);
+const sgn = n => SIGNS.find(s => s.name === n);
+const link = (go, label, glyph = "") => `<button type="button" class="chip" data-go="${esc(go)}">${glyph ? `<span class="glyph">${glyph}</span> ` : ""}${esc(label)}</button>`;
+const signLink = s => link("sign:" + s.name, s.name, s.glyph);
+let xStack = [], xLast = null;
+
+function xView(go){
+  const [type, id] = go.split(":");
+  if(type === "el"){
+    const e = ELX[id], E = ELEMS[id], A = ARCH[e.arch];
+    return {color:E.c, glyph:E.g, title:id, sub:e.nick, html:`<p class="xvibe">${esc(e.vibe)}</p>
+      <div class="xfacts"><div><small>Season</small>${e.season}</div><div><small>Direction</small>${e.dir}</div><div><small>Time of day</small>${e.time}</div><div><small>Tarot suit</small>${e.tarot}</div><div><small>Energy center</small>${e.chakra}</div><div><small>Sense</small>${e.sense}</div><div><small>Colors</small>${e.colors}</div><div><small>Spirit animals</small>${e.animal}</div><div><small>Foods</small>${e.foods}</div><div><small>Music</small>${e.music}</div></div>
+      <div class="xlinks"><h4>Its signs</h4><div class="chips">${SIGNS.filter(s => s.el === id).map(signLink).join("")}</div>
+      <h4>Best friend element: feeds its energy</h4><div class="chips">${link("el:" + e.friend, e.friend + ", " + ELX[e.friend].nick.toLowerCase(), ELEMS[e.friend].g)}</div>
+      <h4>Growth partner: teaches balance</h4><div class="chips">${link("el:" + e.growth, e.growth + ", " + ELX[e.growth].nick.toLowerCase(), ELEMS[e.growth].g)}</div>
+      <h4>Spirit archetype</h4><div class="chips">${link("arch:" + e.arch, A.name, A.glyph + VS)}</div></div>
+      <div class="xplay"><b>Play with it:</b> ${esc(e.play)}</div>`};
+  }
+  if(type === "sign"){
+    const s = sgn(id), x = SX[id], e = ELX[s.el], op = sgn(OPP[id]);
+    const matches = SIGNS.filter(o => o.name !== id && (o.el === s.el || o.el === e.friend));
+    return {color:ELEMS[s.el].c, glyph:s.glyph, title:s.name, sub:`${s.el} sign · ruled by ${s.planet}`, html:`<p class="xvibe">${esc(x.tag)}</p>
+      <div class="xfacts"><div><small>Superpower</small>${esc(x.power)}</div><div><small>Spirit animal</small>${esc(x.animal)}</div><div><small>Color</small>${esc(x.color)}</div><div><small>Ruling planet</small><span class="glyph">${s.pglyph}</span> ${esc(s.planet)}</div><div><small>Crystal</small>${esc(s.crystal)}</div><div><small>Mineral</small>${esc(s.mineral)}</div><div><small>Metal</small>${esc(s.metal)}</div><div><small>Mantra</small>${esc(s.mantra)}</div></div>
+      <div class="xlinks"><h4>Element</h4><div class="chips">${link("el:" + s.el, s.el + ", " + e.nick.toLowerCase(), ELEMS[s.el].g)}</div>
+      <h4>Soul matches: easy, flowing energy</h4><div class="chips">${matches.map(signLink).join("")}</div>
+      <h4>Mirror sign: opposite, magnetic, full of lessons</h4><div class="chips">${signLink(op)}</div>
+      <h4>Spirit archetype</h4><div class="chips">${link("arch:" + e.arch, ARCH[e.arch].name, ARCH[e.arch].glyph + VS)}</div></div>
+      <div class="xplay"><b>Glow-up tip:</b> ${esc(x.glow)}</div>`};
+  }
+  if(type === "arch"){
+    const A = ARCH[id], el = A.el;
+    return {color:A.color, glyph:A.glyph + VS, title:A.name, sub:`${el} archetype · ${A.power.toLowerCase()}`, html:`<p class="xvibe">${esc(A.text)}</p>
+      <div class="xlinks"><h4>Element</h4><div class="chips">${link("el:" + el, el + ", " + ELX[el].nick.toLowerCase(), ELEMS[el].g)}</div>
+      <h4>Signs who often carry it</h4><div class="chips">${SIGNS.filter(s => s.el === el).map(signLink).join("")}</div>
+      <h4>Kindred archetypes</h4><div class="chips">${Object.keys(ARCH).filter(k => k !== id).map(k => link("arch:" + k, ARCH[k].name, ARCH[k].glyph + VS)).join("")}</div></div>
+      <div class="xplay"><b>Daily practice:</b> ${esc(A.practice)}</div>
+      <p style="margin-top:14px"><a class="btn" href="#journey" data-close="1">Discover your archetype</a></p>`};
+  }
+}
+function xOpen(go, push = true){
+  const v = xView(go); if(!v) return;
+  if(push && xStack[xStack.length - 1] !== go) xStack.push(go);
+  const panel = $("xpanel");
+  panel.innerHTML = `<div class="xtop"><button type="button" id="xBack" ${xStack.length > 1 ? "" : "hidden"}>← Back</button><span></span><button type="button" id="xClose" aria-label="Close">✕</button></div>
+    <div class="xhead"><span class="xbig glyph" style="background:${v.color}">${v.glyph}</span><div><h3 id="xTitle">${esc(v.title)}</h3><p>${esc(v.sub)}</p></div></div>${v.html}`;
+  $("xwrap").hidden = false; panel.scrollTop = 0;
+  panel.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { sparkle(b); xOpen(b.dataset.go); });
+  panel.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", xClose));
+  $("xClose").onclick = xClose;
+  $("xBack").onclick = () => { xStack.pop(); xOpen(xStack[xStack.length - 1], false); };
+  $("xClose").focus();
+}
+function xClose(){ $("xwrap").hidden = true; xStack = []; if(xLast) xLast.focus(); }
+$("xwrap").addEventListener("click", e => { if(e.target.id === "xwrap") xClose(); });
+addEventListener("keydown", e => { if(e.key === "Escape" && !$("xwrap").hidden) xClose(); });
+
+$("elemGrid").innerHTML = Object.entries(ELEMS).map(([k,v]) => `<button type="button" class="card ecard" data-go="el:${k}"><span class="glyph" style="color:${v.c}">${v.g}</span><h3>${k}</h3><span class="nick">${esc(ELX[k].nick)}</span><p class="muted" style="margin:4px 0 0">${esc(v.t)}</p><span class="go">Explore its connections →</span></button>`).join("");
+$("zodGrid").innerHTML = SIGNS.map(s => `<button type="button" data-go="sign:${s.name}"><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}<span class="go">See connections →</span></button>`).join("");
+document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
 
 /* ---------- Donations ---------- */
 const AMTS = [11,22,33,77];
