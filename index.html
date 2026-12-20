@@ -1602,10 +1602,10 @@ function xView(go){
   }
   if(type === "cz"){
     const c = czByName(id), trine = CZ_TRINE.find(g => g.includes(id)).filter(n => n !== id), opp = CZ[(CZ.indexOf(c) + 6) % 12];
-    const yrs = czYears(c), now = new Date().getFullYear();
+    const yrs = czYears(c), now = new Date().getFullYear(), nextYr = now + ((CZ.indexOf(c) - (now - 1948) % 12 + 12) % 12);
     return {color:"#ff8fb1", glyph:`<span class="hanx">${c.ch}</span>`, title:c.name, han:`${c.ch} · ${c.py}`, sub:`Chinese zodiac · ${c.el} · ${c.yy}`, html:`<p class="xvibe">${esc(c.tag)}</p>
       ${scopeHtml("cz-" + id, "")}
-      <div class="xfacts"><div><small>Symbol</small><span class="hanb">${c.ch}</span> (${esc(c.py)})</div><div><small>Fixed element</small>${esc(c.el)}</div><div><small>Energy</small>${esc(c.yy)}</div><div><small>${yrs.find(y => y >= now) === now ? "Its year" : "Next year"}</small>${yrs.find(y => y >= now) === now ? now + ", right now!" : (yrs.find(y => y >= now) || "—")}</div></div>
+      <div class="xfacts"><div><small>Symbol</small><span class="hanb">${c.ch}</span> (${esc(c.py)})</div><div><small>Fixed element</small>${esc(c.el)}</div><div><small>Energy</small>${esc(c.yy)}</div><div><small>${nextYr === now ? "Its year" : "Next year"}</small>${nextYr === now ? now + ", right now!" : nextYr}</div></div>
       <h4>Birth years</h4><p class="small" style="margin:0">${yrs.join(" · ")}</p>
       <p class="small muted" style="margin:4px 0 0">The Chinese year begins at Lunar New Year (late January to mid-February), so January and early-February birthdays may belong to the year before.</p>
       ${careersHtml(c.careers)}
