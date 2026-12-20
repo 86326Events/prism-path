@@ -726,8 +726,8 @@ function renderGame(host){
       <div><p class="small muted" style="margin:0">Your spirit archetype${R.base.length > 1 ? ` · a blend of ${ARCH[R.base[0]].name.replace("The ","")} and ${ARCH[R.base[1]].name.replace("The ","")}` : ""}</p><h3>${esc(R.name)}</h3><p style="margin:0 0 6px;font-weight:700;color:var(--acc)">${esc(R.power)}</p><p>${esc(R.text)}</p>
       <button type="button" class="btn ghost" id="gProfile">Read your full archetype profile</button>
       <div class="gbars">${Object.entries(R.score).map(([k,v]) => `<div><span>${esc(ARCH[k].name.replace("The ",""))}</span><b style="width:${v/total*100}%;background:${ARCH[k].color}"></b></div>`).join("")}</div>
-      <div class="godeep"><b>Go deeper?</b> Take a six-step journey to the Prism Temple, choosing what you'd do at every turn, and receive one of 88 deeper readings.<br><button type="button" class="btn" id="gDeep" style="margin-top:10px">Go deeper</button></div>
-      <p class="small muted" style="margin:10px 0 0">Or press “Reveal my quick reading” below.</p></div></div>`;
+      <div class="godeep"><b>Go deeper?</b> Take a six-step journey to the Prism Temple, choosing what you'd do at every turn, and receive your deeper reading.<br><button type="button" class="btn" id="gDeep" style="margin-top:10px">Go deeper</button></div>
+      </div></div>`;
     $("gProfile").onclick = e => { xLast = e.currentTarget; xOpen("arch:" + R.key); };
     $("gDeep").onclick = () => { g.deep.on = true; snap(); renderDeep(host); host.scrollIntoView({behavior:"smooth", block:"start"}); };
     sparkle(host.querySelector(".garch"));
@@ -744,7 +744,7 @@ function renderGame(host){
   const nx = $("gNext"); if(nx) nx.onclick = () => { g.reacted = false; snap(); renderGame(host); };
 }
 
-/* ---------- Go deeper: six-step journey and 88 readings ---------- */
+/* ---------- Go deeper: six-step journey and deeper readings ---------- */
 const JOURNEY = [
   {theme:"The path", glyph:"☽", story:"Night falls and you stand where a moonlit path splits four ways. A soft voice says, “Choose the way that feels like home.” You…", opts:[
     {t:"Take the path lined with glowing healing herbs", a:"healer", d:"followed the healing herbs", r:"The herbs brush your hands and a quiet calm settles in."},
@@ -778,7 +778,7 @@ const JOURNEY = [
     {t:"A song, sung loudly, just for the joy of it", a:"spark", d:"sang your song in the temple", r:"Your song fills every crystal with color. The temple is singing back."}]}
 ];
 
-// 22 readings per archetype = 88 in all: [title, message, affirmation, action]
+// 22 readings per archetype: [title, message, affirmation, action]
 const DEEP = {
  healer:[
   ["The Gentle Tide","Healing rarely arrives all at once; it comes in waves. Let yourself rest between them and trust that each wave carries something away.","I heal at my own pace, and my pace is perfect.","Take three slow breaths whenever you wash your hands today."],
@@ -896,11 +896,12 @@ function renderDeep(host){
     if(!D.pick){ D.pick = pickDeep(); snap(); }
     const R = deepReading();
     host.innerHTML = meter + `<div class="dread pop"><div class="dhead"><span class="garch glyph" style="background:${R.A.color}">${R.A.glyph}${VS}</span>
-      <div><p class="small muted" style="margin:0">Your deeper reading · No. ${R.n} of 88</p><h3>${esc(R.title)}</h3></div></div>
+      <div><p class="small muted" style="margin:0">Your deeper reading</p><h3>${esc(R.title)}</h3></div></div>
       <p class="muted">${esc(R.reflection)}</p><p class="dmsg">${esc(R.message)}</p>
       <p class="qaff">“${esc(R.affirm)}”</p><p><b>Try this:</b> ${esc(R.action)}</p>
-      <p class="small muted">Press “Reveal my quick reading” below to continue your journey.</p></div>`;
+      <button type="button" class="btn" id="dDone" style="margin-top:6px">Continue</button></div>`;
     sparkle(host.querySelector(".garch"));
+    $("dDone").onclick = () => $("jform").requestSubmit();
     return;
   }
   const idx = D.reacted ? i - 1 : i, sc = JOURNEY[idx];
@@ -1028,7 +1029,8 @@ function renderStep(){
   $("stepCount").textContent = `${deep ? "Deeper reading" : "Quick reading"} · ${n} of ${of}`;
   $("progBar").style.width = (deep ? (n / of) : (state.step / QUICK_LAST)) * 100 + "%";
   $("backBtn").style.visibility = state.step ? "visible" : "hidden";
-  $("nextBtn").textContent = st.key === "quick" ? "Go deeper" : st.key === "finish" ? "Create my full reading" : st.key === "game" ? "Reveal my quick reading" : "Continue";
+  $("nextBtn").textContent = st.key === "quick" ? "Continue to my full reading" : st.key === "finish" ? "Create my full reading" : "Continue";
+  $("nextBtn").hidden = st.key === "game";
   $("jerr").textContent = "";
   const guide = `<div class="guide"><span class="gorb" aria-hidden="true"></span><p>${esc(guideLine(st.key))}</p></div>`;
   if(st.type === "pick"){
@@ -1117,11 +1119,11 @@ $("jform").addEventListener("submit", e => {
   if(st.type === "pick" && !state.picks[st.key]) return $("jerr").textContent = "Tap the picture that speaks to you first.";
   if(st.key === "game"){
     if(!gameResult() || state.game.reacted) return $("jerr").textContent = "Finish all five scenarios to reveal your archetype first.";
-    if(state.game.deep && state.game.deep.on && !state.game.deep.pick) return $("jerr").textContent = "Finish your six-step journey to receive your deeper reading first.";
+    if(!state.game.deep || !state.game.deep.pick) return $("jerr").textContent = "Finish your six-step journey to receive your deeper reading first.";
     const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light"), q = quickReading(), R = gameResult();
     saveRecord("quick", {email:"", name:"", input:`Quick reading from pictures: ${sc.label} / ${cr.label} / ${li.label} · Spirit game: ${R.name}`, output:[q.title, ...q.lines, q.affirm, q.ritual].join("\n")});
     const DR = deepReading();
-    if(DR) saveRecord("quick", {email:"", name:"", input:`Deeper journey choices: ${state.game.deep.choices.map((j,i) => JOURNEY[i].theme + " → " + JOURNEY[i].opts[j].t).join("; ")}`, output:`Deeper reading No. ${DR.n} of 88: ${DR.title}\n${DR.reflection}\n${DR.message}\n${DR.affirm}\n${DR.action}`});
+    if(DR) saveRecord("quick", {email:"", name:"", input:`Deeper journey choices: ${state.game.deep.choices.map((j,i) => JOURNEY[i].theme + " → " + JOURNEY[i].opts[j].t).join("; ")}`, output:`Deeper reading: ${DR.title}\n${DR.reflection}\n${DR.message}\n${DR.affirm}\n${DR.action}`});
   }
   if(st.key === "finish"){
     const em = state.profile.email.trim();
