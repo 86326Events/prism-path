@@ -1363,7 +1363,6 @@ function openFaq(i, btn){
     <h3 id="xTitle" style="font-size:30px;margin:4px 0 8px">${esc(f.q)}</h3>
     <p class="xvibe" style="margin-top:0">${esc(f.lead)}</p>
     ${f.sections.map(s => `<h4>${esc(s.h)}</h4>${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.list ? `<ul class="xlist">${s.list.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`).join("")}
-    <h4>Further reading</h4><ul class="xlist small">${f.sources.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
     <p class="small muted">For education and reflection, not medical or psychological advice.</p>
     <p style="margin-top:14px"><button type="button" class="btn" id="faqAsk">Ask a follow-up question</button></p>`;
   $("xwrap").hidden = false; panel.scrollTop = 0;
