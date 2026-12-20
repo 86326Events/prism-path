@@ -262,6 +262,10 @@ nav .links a:hover{color:var(--ink)}
 .xscope h4{margin:0 0 6px}.xscope p{margin:0}
 .lucky{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px}
 .careers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.careers span{padding:6px 12px;border-radius:999px;background:light-dark(rgba(255,226,122,.35),rgba(255,214,107,.12));font-size:14px;font-weight:600}
+.xlist{margin:4px 0 0;padding-left:22px}.xlist li{margin:3px 0}
+.xgoal{margin:14px 0;padding:14px 16px;border-radius:16px;background:light-dark(rgba(142,230,166,.25),rgba(142,230,166,.1));border:1px solid var(--line)}.xgoal h4{margin:0 0 4px}.xgoal p{margin:0}
+.xpanel h4{margin:14px 0 4px}
+.aglyph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#1d1638;margin-bottom:8px}
 .xplay{margin-top:16px;padding:12px 16px;border-radius:16px;background:light-dark(rgba(255,226,122,.3),rgba(255,214,107,.1));font-weight:600}
 </style>
 <section id="elements" class="wrap">
@@ -269,6 +273,9 @@ nav .links a:hover{color:var(--ink)}
   <p class="muted" style="max-width:44em">Everything here is connected. Tap an element or a sign for today's horoscope, suggested careers and to see who it vibes with, what grows it, its season, colors, crystals and spirit animals, then keep tapping to follow the threads.</p>
   <div class="egrid" id="elemGrid"></div>
   <div class="zod" id="zodGrid"></div>
+  <h3 style="margin-top:34px">The 16 spirit archetypes</h3>
+  <p class="muted" style="margin-top:0">Four core archetypes and twelve blends. Play Spiritual Select in the reflection journey to find yours, or tap any of them to read the full profile.</p>
+  <div class="zod agrid" id="archGrid"></div>
   <h3 style="margin-top:34px">Chinese zodiac <span class="hant">生肖</span></h3>
   <p class="muted" style="margin-top:0">Your animal comes from the year you were born. Tap one for its symbol, today's horoscope, careers and best friends.</p>
   <div class="zod" id="czGrid"></div>
@@ -507,18 +514,167 @@ const PICKS = {
 
 /* ---------- Spiritual Select game ---------- */
 const ARCH = {
-  healer:{name:"The Moon Healer", glyph:"☽", el:"Water", color:"#a99bff",
-    text:"You mend what's broken with patience and deep feeling. People feel safe around you, and your tenderness is a form of power.",
-    power:"Turning pain into compassion", practice:"Each night, place a hand on your heart and name one thing you forgive yourself for."},
-  seeker:{name:"The Star Seeker", glyph:"✧", el:"Air", color:"#7fd6ff",
-    text:"You're drawn to wonder, meaning and the bigger picture. Your curiosity opens doors that others never notice.",
-    power:"Finding meaning in mystery", practice:"Step outside each evening, look up, and ask one question you'd love the universe to answer."},
-  sage:{name:"The Earth Sage", glyph:"♄", el:"Earth", color:"#8ee6a6",
-    text:"You bring calm, clarity and grounded wisdom. You see patterns, make thoughtful choices and help others find their footing.",
-    power:"Steady, clear-eyed wisdom", practice:"Write three lines each morning: what you know, what you need, and one small next step."},
-  spark:{name:"The Sun Spark", glyph:"☉", el:"Fire", color:"#ffb86b",
-    text:"You heal through movement, joy and bold energy. When you shine, you give everyone around you permission to shine too.",
-    power:"Igniting joy and courage", practice:"Once a day, move your body to one song you love, as freely as you dare."}
+  healer:{name:"The Moon Healer", glyph:"☽", el:"Water", color:"#a99bff", base:["healer"],
+    power:"Turning pain into compassion",
+    text:"You mend what's broken with patience and deep feeling. People feel safe around you, and your tenderness is a form of power. Like the Moon, you reflect light into dark places and help others find their way through the night.",
+    gifts:["Deep empathy that makes people feel truly seen","A calming presence in any crisis","The ability to sense what others need before they ask"],
+    shadow:"Giving until you're empty and forgetting that healers need healing too.",
+    needs:["Rest before you're exhausted, not after","Set loving boundaries with people who only take","Let yourself cry, feel and release without apology","Receive care as freely as you give it"],
+    accomplish:"With deeper spiritual focus, your compassion becomes medicine for whole communities. You'll heal old family patterns, create spaces where people feel safe to be fully themselves, and discover that your own healing ripples outward to everyone you love.",
+    focus:"Practice a nightly moon meditation: breathe in silver light, breathe out what you absorbed from others that day.",
+    crystal:"Moonstone", mantra:"I heal, and I am healed.",
+    practice:"Each night, place a hand on your heart and name one thing you forgive yourself for."},
+  seeker:{name:"The Star Seeker", glyph:"✧", el:"Air", color:"#7fd6ff", base:["seeker"],
+    power:"Finding meaning in mystery",
+    text:"You're drawn to wonder, meaning and the bigger picture. Your curiosity opens doors that others never notice. You collect ideas, places and experiences the way some people collect stones, and every one becomes part of your map of the universe.",
+    gifts:["Endless curiosity and openness","Seeing connections others miss","Courage to explore the unknown"],
+    shadow:"Chasing the next horizon so fast you forget to enjoy where you are.",
+    needs:["Ground your big ideas in one small daily action","Write down the signs and synchronicities you notice","Make time for silence so your intuition can speak","Finish one journey before beginning the next"],
+    accomplish:"With deeper spiritual focus, your questions turn into wisdom. You'll find a sense of purpose that feels truly yours, inspire others to dream bigger, and experience moments of awe that change how you see everything.",
+    focus:"Spend five minutes under the night sky each week, asking one question and listening without needing an answer.",
+    crystal:"Labradorite", mantra:"I am guided by wonder.",
+    practice:"Step outside each evening, look up, and ask one question you'd love the universe to answer."},
+  sage:{name:"The Earth Sage", glyph:"♄", el:"Earth", color:"#8ee6a6", base:["sage"],
+    power:"Steady, clear-eyed wisdom",
+    text:"You bring calm, clarity and grounded wisdom. You see patterns, make thoughtful choices and help others find their footing. Like an ancient tree, you grow slowly and stand strong when storms come.",
+    gifts:["Clear thinking under pressure","Patience that outlasts any challenge","Wise counsel people trust"],
+    shadow:"Overthinking, holding back feelings and carrying responsibility alone.",
+    needs:["Let your heart speak, not only your mind","Ask for help; wisdom includes knowing when to lean","Celebrate progress instead of waiting for perfection","Spend time in nature to recharge your roots"],
+    accomplish:"With deeper spiritual focus, your wisdom becomes a legacy. You'll build a life of lasting peace, become a mentor others remember for years, and find a quiet, unshakable trust in yourself and the path ahead.",
+    focus:"Practice a grounding walk: move slowly, feel each step and name one thing you're grateful for with every ten steps.",
+    crystal:"Smoky quartz", mantra:"I am rooted, calm and wise.",
+    practice:"Write three lines each morning: what you know, what you need, and one small next step."},
+  spark:{name:"The Sun Spark", glyph:"☉", el:"Fire", color:"#ffb86b", base:["spark"],
+    power:"Igniting joy and courage",
+    text:"You heal through movement, joy and bold energy. When you shine, you give everyone around you permission to shine too. You're the warmth people gather around and the spark that gets things started.",
+    gifts:["Contagious enthusiasm","Courage to go first","A gift for turning ordinary moments into celebrations"],
+    shadow:"Burning out from always being 'on' and hiding sadness behind a smile.",
+    needs:["Rest your fire so it can burn longer","Let people see your quieter feelings too","Channel your energy into one meaningful project","Move your body every day to release what builds up"],
+    accomplish:"With deeper spiritual focus, your fire becomes a lasting light. You'll lead with heart, create joy that lifts whole groups of people, and discover that your truest power comes from authenticity, not performance.",
+    focus:"Begin each day facing the sun or a candle for one minute, setting a bold, joyful intention.",
+    crystal:"Sunstone", mantra:"My light is a gift to the world.",
+    practice:"Once a day, move your body to one song you love, as freely as you dare."},
+
+  healer_seeker:{name:"The Dream Weaver", glyph:"♆", el:"Water", color:"#9fb6ff", base:["healer","seeker"],
+    power:"Healing through imagination and intuition",
+    text:"You heal with your heart and explore with your spirit. Dreams, symbols and feelings speak to you, and you weave them into comfort and meaning for yourself and others. You're the friend who knows what a dream means and what a hurting heart needs.",
+    gifts:["Powerful intuition and vivid dreams","Healing through art, music and story","Making the invisible feel real and gentle"],
+    shadow:"Drifting into daydreams to escape hard realities.",
+    needs:["Keep a dream journal by your bed","Turn one dream into a real-world step each week","Protect your sensitive energy in crowded places","Create something with your hands to anchor your visions"],
+    accomplish:"With deeper spiritual focus, your intuition becomes a trusted guide. You'll create healing art or spaces, understand your own heart with remarkable clarity, and help others find hope through your visions.",
+    focus:"Before sleep, ask your dreams one gentle question and write down whatever you remember on waking.",
+    crystal:"Amethyst", mantra:"My dreams carry healing.",
+    practice:"Write down one dream or daydream each morning and circle the feeling it gave you."},
+  healer_sage:{name:"The Garden Keeper", glyph:"♁", el:"Water", color:"#7fd8b6", base:["healer","sage"],
+    power:"Nurturing growth with patience",
+    text:"You tend people the way a gardener tends plants: patiently, wisely and with deep care. You know that healing takes seasons, and you're willing to water, wait and trust. Things and people flourish around you.",
+    gifts:["Patient, practical care","Knowing what helps people grow","Creating peaceful, nurturing spaces"],
+    shadow:"Tending everyone else's garden while your own grows wild.",
+    needs:["Plant something and care for it, literally","Schedule rest like an important appointment","Let others care for you sometimes","Trust slow growth in your own life too"],
+    accomplish:"With deeper spiritual focus, you'll cultivate a life rich in peace and belonging. Your home becomes a sanctuary, your relationships deepen into lifelong bonds, and the people you nurture carry your kindness forward.",
+    focus:"Spend time with plants or soil each week, breathing slowly and imagining your own roots growing deep.",
+    crystal:"Moss agate", mantra:"I grow, and I help others grow.",
+    practice:"Water a plant each morning and set one gentle intention as you do."},
+  healer_spark:{name:"The Heart Flame", glyph:"♡", el:"Water", color:"#ff9ec4", base:["healer","spark"],
+    power:"Healing through warmth and joy",
+    text:"You comfort with warmth and heal with laughter. You know that sometimes the best medicine is a hug, a dance party or a joke at exactly the right moment. Your love is bright, generous and impossible to ignore.",
+    gifts:["Warmth that melts walls","Bringing joy into heavy moments","Fierce, protective love"],
+    shadow:"Taking on others' pain and trying to cheer it away too quickly.",
+    needs:["Let sadness be sad sometimes, yours and others'","Fill your own cup with fun and play","Speak up for what you need","Surround yourself with people who light you up too"],
+    accomplish:"With deeper spiritual focus, your heart becomes a beacon. You'll create communities full of love and laughter, heal through joyful connection and learn that your own happiness is sacred, not selfish.",
+    focus:"Place your hands on your heart and imagine a warm flame growing brighter with each breath for three minutes.",
+    crystal:"Rose quartz", mantra:"My love is warm, bright and healing.",
+    practice:"Do one kind, joyful thing for yourself before you do one for someone else."},
+  seeker_healer:{name:"The Moon Wanderer", glyph:"☾", el:"Air", color:"#b8a6ff", base:["seeker","healer"],
+    power:"Finding healing on the journey",
+    text:"You travel, inside and out, to heal and understand. Every place you go and every soul you meet teaches you something about the heart. You're a gentle explorer, carrying compassion wherever you wander.",
+    gifts:["Learning from every experience","Compassion for people of all walks of life","Finding beauty in unexpected places"],
+    shadow:"Running from feelings by always moving on.",
+    needs:["Stay with hard feelings long enough to understand them","Create a home base that feels safe","Journal about what each journey teaches you","Share your stories; they help others heal"],
+    accomplish:"With deeper spiritual focus, your wandering becomes a pilgrimage. You'll find peace that travels with you everywhere, connect deeply across differences and become a living example that healing is a journey worth taking.",
+    focus:"Take a slow, mindful walk once a week with no destination, letting your heart choose each turn.",
+    crystal:"Blue lace agate", mantra:"Wherever I go, I bring peace.",
+    practice:"End each day by naming one thing you learned and one person you're grateful for."},
+  seeker_sage:{name:"The Star Scholar", glyph:"✶", el:"Air", color:"#8fc8e8", base:["seeker","sage"],
+    power:"Turning wonder into wisdom",
+    text:"You explore the universe and then make sense of it. Big questions excite you, and you love studying, connecting and explaining. You're the person who reads the book, asks the deeper question and then teaches everyone else.",
+    gifts:["Brilliant, curious mind","Explaining big ideas simply","Patience to study what matters"],
+    shadow:"Living in your head and forgetting your body and heart.",
+    needs:["Balance study with movement and play","Apply one lesson instead of learning ten more","Share what you know; teaching deepens wisdom","Let intuition join your logic"],
+    accomplish:"With deeper spiritual focus, your knowledge becomes true wisdom. You'll find answers to questions that have followed you for years, become a respected teacher or guide and experience the joy of understanding your place in the universe.",
+    focus:"Read one page of something spiritual each morning, then sit quietly and ask what it means for your life.",
+    crystal:"Fluorite", mantra:"My curiosity leads me to wisdom.",
+    practice:"Teach someone one interesting thing you learned this week."},
+  seeker_spark:{name:"The Wild Comet", glyph:"☄", el:"Air", color:"#ffc0a0", base:["seeker","spark"],
+    power:"Fearless adventure and inspiration",
+    text:"You blaze across life like a comet: bold, bright and always moving toward something new. You inspire people to break out of their routines and say yes to life. Adventure isn't a hobby for you; it's how you breathe.",
+    gifts:["Fearless spontaneity","Inspiring others to be brave","Making life feel exciting"],
+    shadow:"Restlessness and starting more than you finish.",
+    needs:["Pick one big adventure and see it through","Build small rituals that keep you grounded","Rest between adventures to integrate them","Notice the magic in ordinary days"],
+    accomplish:"With deeper spiritual focus, your energy finds its true direction. You'll create unforgettable experiences, inspire people to live more boldly and discover the deep freedom of being completely yourself.",
+    focus:"Do a moving meditation: dance, run or bike with full attention on your breath and the feeling of being alive.",
+    crystal:"Carnelian", mantra:"I am free, bold and alive.",
+    practice:"Do one small new thing every day, even just a new route or a new song."},
+  sage_healer:{name:"The Gentle Elder", glyph:"♃", el:"Earth", color:"#a8d8a0", base:["sage","healer"],
+    power:"Wise, compassionate guidance",
+    text:"You carry wisdom with a soft heart. People come to you for advice, and they leave feeling both understood and clearer. Whatever your age, you have an old soul and a kind way of helping others find their path.",
+    gifts:["Wise advice given with kindness","Calm that soothes others","Seeing the lesson inside every struggle"],
+    shadow:"Feeling responsible for everyone's choices.",
+    needs:["Let people learn their own lessons","Share your feelings, not only your wisdom","Find a mentor or circle who supports you","Make time for simple pleasures"],
+    accomplish:"With deeper spiritual focus, you become a true guide. You'll mentor people through life's biggest moments, find deep peace in your own story and leave behind a legacy of gentle wisdom.",
+    focus:"Each evening, write down one lesson from the day and one kindness you received.",
+    crystal:"Jade", mantra:"I share my wisdom with love.",
+    practice:"Listen fully to one person today without offering advice unless asked."},
+  sage_seeker:{name:"The Oracle", glyph:"☿", el:"Earth", color:"#9fd0c8", base:["sage","seeker"],
+    power:"Seeing clearly what's ahead",
+    text:"You combine grounded wisdom with a sense for what's coming. You notice patterns, trust your inner knowing and often see what others will only understand later. People seek you out when they need clarity.",
+    gifts:["Strong intuition backed by good sense","Recognizing patterns and possibilities","Giving clear, honest guidance"],
+    shadow:"Doubting your visions or carrying the weight of knowing too much.",
+    needs:["Trust your inner voice, even when it's quiet","Write down your hunches and watch them unfold","Protect your peace from constant noise","Use your insight to guide your own life too"],
+    accomplish:"With deeper spiritual focus, your intuition becomes reliable and strong. You'll make confident decisions, guide others through uncertain times and live with a calm sense that you're exactly where you're meant to be.",
+    focus:"Sit in silence for ten minutes, ask one question, and notice the first image, word or feeling that appears.",
+    crystal:"Lapis lazuli", mantra:"I trust what I know.",
+    practice:"Write one prediction or hunch each week and check back later."},
+  sage_spark:{name:"The Alchemist", glyph:"✺", el:"Earth", color:"#e0c070", base:["sage","spark"],
+    power:"Turning ideas into gold",
+    text:"You transform things: ideas into plans, problems into opportunities, ordinary moments into something special. You have both the wisdom to plan and the fire to act, which makes you a powerful creator.",
+    gifts:["Turning dreams into reality","Balancing passion with strategy","Transforming challenges into growth"],
+    shadow:"Pushing too hard and measuring your worth by results.",
+    needs:["Value who you are, not only what you make","Rest is part of every transformation","Celebrate milestones along the way","Share your process; it inspires others"],
+    accomplish:"With deeper spiritual focus, you'll create something truly meaningful and lasting. Your work will carry soul, your life will feel purposeful and you'll learn that the greatest transformation is the one happening within you.",
+    focus:"Write one thing you want to transform on paper, hold it, and visualize it turning to gold, then take one step.",
+    crystal:"Citrine", mantra:"I turn everything into gold.",
+    practice:"Each morning, choose one challenge and ask, 'What gift could this become?'"},
+  spark_healer:{name:"The Joy Bringer", glyph:"❀", el:"Fire", color:"#ffb0a8", base:["spark","healer"],
+    power:"Healing hearts through joy",
+    text:"You bring light into heavy places. Your joy isn't shallow; it comes from a deep heart that understands pain and chooses happiness anyway. People feel lighter and more hopeful just being near you.",
+    gifts:["Lifting spirits instantly","Joy rooted in real compassion","Bringing people together"],
+    shadow:"Feeling you must always be the happy one.",
+    needs:["Let others support you on hard days","Protect your joy from people who drain it","Create regular moments of pure play","Honor your sensitive side"],
+    accomplish:"With deeper spiritual focus, your joy becomes a healing force. You'll uplift your community, build relationships full of laughter and love and discover that your happiness gives everyone permission to heal.",
+    focus:"Practice a gratitude dance: put on uplifting music and move while naming things you're thankful for.",
+    crystal:"Sunstone", mantra:"My joy heals hearts, including mine.",
+    practice:"Make one person smile today, then do something that makes you smile."},
+  spark_seeker:{name:"The Firebird", glyph:"✹", el:"Fire", color:"#ff9a6b", base:["spark","seeker"],
+    power:"Rising, reinventing and inspiring",
+    text:"You rise, reinvent and soar. Like the legendary firebird, you're not afraid of change; you transform through it, coming back brighter each time. Your courage and vision inspire everyone who watches you fly.",
+    gifts:["Bold reinvention","Vision and courage combined","Inspiring others through your story"],
+    shadow:"Burning everything down when patience would serve you better.",
+    needs:["Pause before big leaps to check in with your heart","Keep the lessons from each chapter","Build supportive relationships that last","Rest so your fire stays bright"],
+    accomplish:"With deeper spiritual focus, your transformations become purposeful. You'll create a life that truly reflects who you are, lead others through change and soar higher than you ever imagined.",
+    focus:"Light a candle at the start of each month and speak aloud who you are becoming.",
+    crystal:"Fire agate", mantra:"I rise brighter every time.",
+    practice:"Write one way you've grown this year and one way you'll grow next."},
+  spark_sage:{name:"The Lightsmith", glyph:"♂", el:"Fire", color:"#ffc870", base:["spark","sage"],
+    power:"Building with passion and purpose",
+    text:"You build things that light up the world. You have the passion to start and the wisdom to finish, and you love creating projects, businesses, homes and communities with real heart. You're a natural leader who leads by doing.",
+    gifts:["Passionate, practical leadership","Following through on big visions","Motivating others to build with you"],
+    shadow:"Overworking and forgetting to enjoy what you've built.",
+    needs:["Schedule play as seriously as work","Delegate and trust others","Pause to appreciate what you've already created","Reconnect with the joy that started it all"],
+    accomplish:"With deeper spiritual focus, your work becomes your calling. You'll build something that lasts, lead with integrity and warmth and find deep fulfillment in creating a legacy of light.",
+    focus:"Before starting work each day, take three breaths and dedicate your effort to something bigger than yourself.",
+    crystal:"Tiger's eye", mantra:"I build my dreams with heart.",
+    practice:"End each workday by naming one thing you built and one thing you enjoyed."}
 };
 const GAME = [
   {theme:"Feeling", glyph:"☽", story:"On a quiet evening, a wave of sadness arrives out of nowhere. You…", opts:[
@@ -550,11 +706,12 @@ const GAME = [
 function gameResult(){
   const ans = (state.game && state.game.answers) || [];
   if(ans.length < GAME.length) return null;
-  const score = {healer:0, seeker:0, sage:0, spark:0};
+  const keys = ["healer","seeker","sage","spark"], score = {healer:0, seeker:0, sage:0, spark:0};
   ans.forEach(a => score[a]++);
-  const top = Math.max(...Object.values(score));
-  // ties go to the most recent of the tied answers
-  const key = [...ans].reverse().find(a => score[a] === top);
+  // rank by score; ties go to the most recent answer
+  const recent = [...ans].reverse(), rk = k => recent.includes(k) ? recent.indexOf(k) : 99;
+  const [first, second] = [...keys].sort((a,b) => score[b] - score[a] || rk(a) - rk(b));
+  const key = score[first] >= 4 || !score[second] ? first : first + "_" + second;
   return {key, ...ARCH[key], score};
 }
 function renderGame(host){
@@ -566,10 +723,12 @@ function renderGame(host){
   if(i >= GAME.length && !g.reacted){
     const R = gameResult(), total = GAME.length;
     host.innerHTML = meter + `<div class="gresult pop"><span class="garch glyph" style="background:${R.color}">${R.glyph}${VS}</span>
-      <div><p class="small muted" style="margin:0">Your spirit archetype</p><h3>${esc(R.name)}</h3><p>${esc(R.text)}</p>
+      <div><p class="small muted" style="margin:0">Your spirit archetype${R.base.length > 1 ? ` · a blend of ${ARCH[R.base[0]].name.replace("The ","")} and ${ARCH[R.base[1]].name.replace("The ","")}` : ""}</p><h3>${esc(R.name)}</h3><p style="margin:0 0 6px;font-weight:700;color:var(--acc)">${esc(R.power)}</p><p>${esc(R.text)}</p>
+      <button type="button" class="btn ghost" id="gProfile">Read your full archetype profile</button>
       <div class="gbars">${Object.entries(R.score).map(([k,v]) => `<div><span>${esc(ARCH[k].name.replace("The ",""))}</span><b style="width:${v/total*100}%;background:${ARCH[k].color}"></b></div>`).join("")}</div>
       <div class="godeep"><b>Go deeper?</b> Take a six-step journey to the Prism Temple, choosing what you'd do at every turn, and receive one of 88 deeper readings.<br><button type="button" class="btn" id="gDeep" style="margin-top:10px">Go deeper</button></div>
       <p class="small muted" style="margin:10px 0 0">Or press “Reveal my quick reading” below.</p></div></div>`;
+    $("gProfile").onclick = e => { xLast = e.currentTarget; xOpen("arch:" + R.key); };
     $("gDeep").onclick = () => { g.deep.on = true; snap(); renderDeep(host); host.scrollIntoView({behavior:"smooth", block:"start"}); };
     sparkle(host.querySelector(".garch"));
     return;
@@ -1310,12 +1469,22 @@ function xView(go){
       <h4>Opposite: a challenging but growing match</h4><div class="chips">${link("cz:" + opp.name, opp.name + " " + opp.ch)}</div></div>`};
   }
   if(type === "arch"){
-    const A = ARCH[id], el = A.el;
-    return {color:A.color, glyph:A.glyph + VS, title:A.name, sub:`${el} archetype · ${A.power.toLowerCase()}`, html:`<p class="xvibe">${esc(A.text)}</p>
+    const A = ARCH[id], el = A.el, bases = ["healer","seeker","sage","spark"];
+    const related = A.base.length > 1 ? Object.keys(ARCH).filter(k => k !== id && ARCH[k].base[0] === A.base[0])
+                                      : Object.keys(ARCH).filter(k => ARCH[k].base.length > 1 && ARCH[k].base[0] === id);
+    return {color:A.color, glyph:A.glyph + VS, title:A.name, sub:`${el} archetype${A.base.length > 1 ? ` · ${ARCH[A.base[0]].name.replace("The ","")} + ${ARCH[A.base[1]].name.replace("The ","")}` : " · one of the four core archetypes"}`, html:`<p class="xvibe">${esc(A.power)}</p>
+      <h4>What it is</h4><p>${esc(A.text)}</p>
+      <h4>Your gifts</h4><ul class="xlist">${A.gifts.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+      <h4>Your shadow to watch</h4><p>${esc(A.shadow)}</p>
+      <h4>What you need to do</h4><ol class="xlist">${A.needs.map(g => `<li>${esc(g)}</li>`).join("")}</ol>
+      <div class="xgoal"><h4>What you'll accomplish with deeper spiritual focus</h4><p>${esc(A.accomplish)}</p></div>
+      <div class="xfacts"><div><small>Crystal</small>${esc(A.crystal)}</div><div><small>Mantra</small>${esc(A.mantra)}</div><div><small>Element</small>${esc(el)}</div><div><small>Daily practice</small>${esc(A.practice)}</div></div>
+      <div class="xplay"><b>Spiritual focus practice:</b> ${esc(A.focus)}</div>
       <div class="xlinks"><h4>Element</h4><div class="chips">${link("el:" + el, el + ", " + ELX[el].nick.toLowerCase(), ELEMS[el].g)}</div>
-      <h4>Signs who often carry it</h4><div class="chips">${SIGNS.filter(s => s.el === el).map(signLink).join("")}</div>
-      <h4>Kindred archetypes</h4><div class="chips">${Object.keys(ARCH).filter(k => k !== id).map(k => link("arch:" + k, ARCH[k].name, ARCH[k].glyph + VS)).join("")}</div></div>
-      <div class="xplay"><b>Daily practice:</b> ${esc(A.practice)}</div>
+      ${A.base.length > 1 ? `<h4>Made from</h4><div class="chips">${A.base.map(k => link("arch:" + k, ARCH[k].name, ARCH[k].glyph + VS)).join("")}</div>` : ""}
+      <h4>${A.base.length > 1 ? "Sibling archetypes" : "Its blended archetypes"}</h4><div class="chips">${related.map(k => link("arch:" + k, ARCH[k].name, ARCH[k].glyph + VS)).join("")}</div>
+      ${A.base.length > 1 ? "" : `<h4>The other core archetypes</h4><div class="chips">${bases.filter(k => k !== id).map(k => link("arch:" + k, ARCH[k].name, ARCH[k].glyph + VS)).join("")}</div>`}
+      <h4>Signs who often carry it</h4><div class="chips">${SIGNS.filter(s => s.el === el).map(signLink).join("")}</div></div>
       <p style="margin-top:14px"><a class="btn" href="#journey" data-close="1">Discover your archetype</a></p>`};
   }
 }
@@ -1338,8 +1507,9 @@ addEventListener("keydown", e => { if(e.key === "Escape" && !$("xwrap").hidden) 
 
 $("elemGrid").innerHTML = Object.entries(ELEMS).map(([k,v]) => `<button type="button" class="card ecard" data-go="el:${k}"><span class="glyph" style="color:${v.c}">${v.g}</span><h3>${k}</h3><span class="nick">${esc(ELX[k].nick)}</span><p class="muted" style="margin:4px 0 0">${esc(v.t)}</p><span class="go">Explore its connections →</span></button>`).join("");
 $("zodGrid").innerHTML = SIGNS.map(s => `<button type="button" data-go="sign:${s.name}"><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}<span class="han">${CN_NAME[s.name]}</span><span class="go">Today's horoscope →</span></button>`).join("");
+$("archGrid").innerHTML = Object.entries(ARCH).map(([k,A]) => `<button type="button" data-go="arch:${k}"><span class="aglyph glyph" style="background:${A.color}">${A.glyph}${VS}</span><b>${esc(A.name)}</b><br><span class="muted">${esc(A.power)}</span><span class="go">Full profile →</span></button>`).join("");
 $("czGrid").innerHTML = CZ.map(c => `<button type="button" data-go="cz:${c.name}"><span class="hanbig">${c.ch}</span><b>${c.name}</b><br><span class="muted">${c.el} · ${c.yy}</span><br><span class="small">${czYears(c).slice(-3).join(", ")}</span><span class="go">Today's horoscope →</span></button>`).join("");
-document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go], #czGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
+document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go], #czGrid [data-go], #archGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
 
 /* ---------- Donations ---------- */
 const AMTS = [11,22,33,77];
