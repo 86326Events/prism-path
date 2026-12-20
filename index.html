@@ -333,22 +333,43 @@ nav .links a:hover{color:var(--ink)}
 
 <style>
 #donate{padding:40px 0}
-.dcard{padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
-.amts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.dcard{padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.amts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.amts .chip{position:relative}
+.amts .chip small{display:block;font-size:11px;font-weight:800;color:var(--acc);line-height:1}
+.amts .chip[aria-pressed=true] small{color:#1d1638}
+.impact{min-height:1.6em;font-weight:600;margin:6px 0 0}
+.freq{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;margin-top:6px}
+.freq button{border:0;background:transparent;color:var(--ink);font:700 14px "Nunito Sans",sans-serif;border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer}
+.freq button[aria-pressed=true]{background:var(--spec);color:#1d1638}
+.keeper{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;margin-top:14px;background:light-dark(rgba(255,226,122,.35),rgba(255,214,107,.12));border:1px solid light-dark(rgba(176,122,0,.3),rgba(255,214,107,.3))}
+.keeper .badge{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--spec);color:#1d1638;font-size:24px}
+.give-ask{margin-top:20px;padding:18px;border-radius:18px;border:1px solid var(--line);background:light-dark(rgba(255,143,177,.1),rgba(255,143,177,.07))}
+.give-ask h4{margin:0 0 6px;font-size:18px}
+.give-ask .chips{margin:10px 0}
 @media(max-width:760px){.dcard{grid-template-columns:1fr}}
 </style>
 <section id="donate" class="wrap">
   <div class="card dcard">
     <div>
       <h2>Keep the light shining</h2>
-      <p class="muted">Prism Path is free for everyone. If your reading lifted you, a gift of any size helps keep it open for the next person who needs it.</p>
+      <p>Prism Path is free for everyone, with no ads and no paywalls. Help keep a safe, affirming space open for everyone who needs it, whoever they are and whoever they love.</p>
+      <ul class="xlist muted">
+        <li>Keeps every reading, game and explorer free</li>
+        <li>Helps add new readings, archetypes and features</li>
+        <li>Supports personal follow-up conversations</li>
+      </ul>
+      <p class="small muted">Giving is always optional. Your readings never depend on it.</p>
     </div>
     <div>
+      <div class="freq" id="freq" hidden><button type="button" data-f="once" aria-pressed="true">One time</button><button type="button" data-f="monthly" aria-pressed="false">Monthly light keeper</button></div>
       <div class="amts" id="amts"></div>
+      <p class="impact" id="impact"></p>
       <label for="amtOther">Or choose your own amount (USD)</label>
       <input id="amtOther" type="number" min="1" step="1" inputmode="numeric" placeholder="25">
-      <div style="margin-top:16px"><a class="btn" id="donateBtn" href="#donate" target="_blank" rel="noopener">Give $22</a></div>
+      <div style="margin-top:16px"><a class="btn give-go" id="donateBtn" href="#donate" target="_blank" rel="noopener">Give $22</a></div>
       <p class="small muted" id="donateNote" style="margin-top:10px">Secure payment opens in a new tab.</p>
+      <div class="keeper" id="donateThanks" hidden></div>
     </div>
   </div>
 </section>
@@ -415,6 +436,7 @@ footer button{background:none;border:0;color:var(--soft);font:inherit;text-decor
 /* ---------- Site settings: the keeper can edit these ---------- */
 const DONATE_BASE = "";          // e.g. "https://www.paypal.com/paypalme/YourName" (amount is added) or a Stripe Payment Link
 const DONATE_ADDS_AMOUNT = true; // true for PayPal.me links; false for Stripe Payment Links
+const DONATE_MONTHLY = "";       // optional: a Stripe Payment Link set up as a monthly subscription; shows the Monthly option
 const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw1svzbihWznTSQ7Px0P_XhJcfXeXjkZc8JsnOsf4-KXtwEq4qNolc4E7MswcvhXPh4/exec";        // optional: a Formspree/Google Apps Script URL used when the page is hosted outside Claude
 
 const $ = id => document.getElementById(id);
@@ -1222,7 +1244,7 @@ function renderStep(which = "j"){
     body.innerHTML = guide + `<div id="gameHost"></div>`;
     renderGame($("gameHost"));
   } else if(st.key === "quick"){
-    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> Head to "Go deeper" just below. A few taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.<br><a class="btn" href="#deeper" style="margin-top:10px">Go deeper ↓</a></div>`;
+    body.innerHTML = guide + renderQuick() + deepCardHtml() + `<div class="deeper"><b>Want the full reading?</b> Head to "Go deeper" just below. A few taps reveal your soul signature and unlock a longer reading with crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.<br><a class="btn" href="#deeper" style="margin-top:10px">Go deeper ↓</a></div>` + giveAskHtml("Did your readings speak to you?");
     const dg = body.querySelector(".dread .garch"); if(dg) sparkle(dg);
   } else if(st.key === "about"){
     const p = state.profile;
@@ -1247,7 +1269,7 @@ function renderStep(which = "j"){
         <div class="xfacts" style="margin-top:14px">${[["Spirit animals",x.animal],["Soul colors",x.colors],["Your season",x.season],["Energy center",x.chakra],["Sacred direction",x.dir],["Power time of day",x.time],["Tarot suit",x.tarot],["Guiding sense",x.sense],["Sacred shape",ELX2[SS.dom].shape],["Moon phase",ELX2[SS.dom].moon],["Healing crystals",ELX2[SS.dom].crystal],["Sacred metal",ELX2[SS.dom].metal],["Sacred plants",ELX2[SS.dom].plant],["Soul scents",ELX2[SS.dom].scent],["Soul sounds",x.music],["Nourishing foods",x.foods]].map(([k,v]) => `<div><small>${k}</small>${esc(v)}</div>`).join("")}</div>
         ${themes.map(([h,a]) => `<p><b>${h}:</b> ${esc(andList(a.slice(0,4)).toLowerCase())}</p>`).join("")}
         <div class="xgoal"><h4>Your growth element: ${SS.low}</h4><p>Your taps hold the least ${lower(SS.low)} energy, ${esc(L.nick.toLowerCase())}. Inviting a little more of it will bring balance. ${esc(L.play)}</p></div>
-        <p><button type="button" class="btn ghost" id="soulMore">Explore ${SS.dom}'s connections</button></p>`;
+        <p><button type="button" class="btn ghost" id="soulMore">Explore ${SS.dom}'s connections</button></p>` + giveAskHtml("Did your soul signature resonate?");
       $("soulMore").onclick = e => { xLast = e.currentTarget; xOpen("el:" + SS.dom); };
       sparkle(body.querySelector(".soul .xbig"));
     }
@@ -1493,6 +1515,7 @@ function renderReading(R, sg){
   ${R.family ? `<p style="margin-top:18px"><b>Your circle:</b> ${esc(R.family)}</p>` : ""}
   <p class="closing">${esc(R.closing)}</p>
   <div class="ractions"><button class="btn" type="button" id="copyReading">Copy my reading</button><a class="btn ghost" href="#followup">Request a follow-up call</a><a class="btn ghost" href="#donate">Give back</a></div>
+  ${giveAskHtml("Did your full reading lift you?")}
   <p class="disc">This reading is for reflection and inspiration only, not medical, psychological or financial advice.</p>`;
 
   // sun finding
@@ -1796,18 +1819,53 @@ $("czGrid").innerHTML = CZ.map(c => `<button type="button" data-go="cz:${c.name}
 document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go], #czGrid [data-go], #archGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
 
 /* ---------- Donations ---------- */
-const AMTS = [11,22,33,77];
-let amt = 22;
-$("amts").innerHTML = AMTS.map(a => `<button type="button" class="chip" data-a="${a}" aria-pressed="${a===amt}">$${a}</button>`).join("");
+const AMTS = [11,22,44], FAV = 22;
+const IMPACT = {11:"Keeps a free reading open for someone who needs it today.", 22:"Helps keep Prism Path free, ad-free and welcoming for everyone.", 44:"Helps build new readings, games and features."};
+const BLESS = ["May your light grow brighter every day.","You are part of what keeps this space glowing.","Kindness returns to you in unexpected ways.","Your generosity is a quiet kind of magic.","Thank you for being a light for others."];
+let amt = FAV, freq = "once";
+const donateHref = (a, f = freq) => f === "monthly" && DONATE_MONTHLY ? DONATE_MONTHLY : DONATE_BASE ? (DONATE_ADDS_AMOUNT ? DONATE_BASE.replace(/\/$/,"") + "/" + a : DONATE_BASE) : "#donate";
+const amtChips = cur => AMTS.map(a => `<button type="button" class="chip" data-a="${a}" aria-pressed="${a===cur}">$${a}${a === FAV ? "<small>most chosen</small>" : ""}</button>`).join("");
+$("amts").innerHTML = amtChips(amt);
+if(DONATE_MONTHLY) $("freq").hidden = false;
 function setDonate(){
   const btn = $("donateBtn");
-  btn.textContent = `Give $${amt}`;
-  if(DONATE_BASE){ btn.href = DONATE_ADDS_AMOUNT ? DONATE_BASE.replace(/\/$/,"") + "/" + amt : DONATE_BASE; btn.removeAttribute("aria-disabled"); $("donateNote").textContent = "Secure payment opens in a new tab."; }
-  else { btn.href = "#donate"; btn.setAttribute("aria-disabled","true"); $("donateNote").textContent = "Online giving is opening soon. Thank you for your generous heart."; }
+  btn.textContent = freq === "monthly" ? "Become a monthly light keeper" : `Give $${amt}`;
+  $("impact").textContent = IMPACT[amt] || "Every gift, of any size, keeps the light shining.";
+  btn.href = donateHref(amt);
+  if(DONATE_BASE || (freq === "monthly" && DONATE_MONTHLY)){ btn.target = "_blank"; $("donateNote").textContent = "Secure payment opens in a new tab."; }
+  else { btn.removeAttribute("target"); $("donateNote").textContent = "Online giving is opening soon. Thank you for your generous heart."; }
 }
 $("amts").querySelectorAll(".chip").forEach(b => b.onclick = () => { amt = +b.dataset.a; $("amtOther").value = ""; $("amts").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); setDonate(); });
 $("amtOther").addEventListener("input", e => { const v = Math.round(+e.target.value); if(v >= 1){ amt = v; $("amts").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed","false")); setDonate(); } });
+$("freq").querySelectorAll("button").forEach(b => b.onclick = () => { freq = b.dataset.f; $("freq").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); setDonate(); });
 setDonate();
+function showThanks(host){
+  if(!(DONATE_BASE || DONATE_MONTHLY)) return;
+  host.hidden = false;
+  host.innerHTML = `<span class="badge glyph">✦</span><div><b>Thank you, Light Keeper.</b><br>${esc(BLESS[Math.floor(Math.random() * BLESS.length)])}</div>`;
+  sparkle(host.querySelector(".badge"));
+}
+$("donateBtn").addEventListener("click", () => showThanks($("donateThanks")));
+
+// Gentle ask shown right after each reading
+function giveAskHtml(lead){
+  return `<div class="give-ask"><h4>${esc(lead)}</h4><p style="margin:0">Prism Path is free for everyone. A small gift keeps this safe, affirming space open for the next person who needs it.</p>
+    <div class="chips">${amtChips(FAV)}</div><p class="impact small" style="margin:0 0 10px">${esc(IMPACT[FAV])}</p>
+    <a class="btn give-go" href="${esc(donateHref(FAV, "once"))}" ${DONATE_BASE ? 'target="_blank" rel="noopener"' : ""}>Give $${FAV}</a>
+    <p class="small muted" style="margin:10px 0 0">${DONATE_BASE ? "Giving is always optional." : "Online giving is opening soon. Giving is always optional."}</p>
+    <div class="keeper" hidden></div></div>`;
+}
+document.addEventListener("click", e => {
+  const ask = e.target.closest(".give-ask"); if(!ask) return;
+  const chip = e.target.closest(".chip[data-a]");
+  if(chip){
+    const a = +chip.dataset.a, go = ask.querySelector(".give-go");
+    ask.querySelectorAll(".chip[data-a]").forEach(x => x.setAttribute("aria-pressed", x === chip));
+    ask.querySelector(".impact").textContent = IMPACT[a];
+    go.textContent = `Give $${a}`; go.href = donateHref(a, "once");
+  }
+  if(e.target.closest(".give-go")) showThanks(ask.querySelector(".keeper"));
+});
 
 /* ---------- Follow-up ---------- */
 $("fform").addEventListener("submit", async e => {
