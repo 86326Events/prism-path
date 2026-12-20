@@ -131,6 +131,10 @@ nav .links a:hover{color:var(--ink)}
 .qarch{display:flex;gap:12px;align-items:flex-start;margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:light-dark(rgba(169,155,255,.12),rgba(169,155,255,.1))}
 .qarch .glyph{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#1d1638}
 @media(max-width:600px){.opts{grid-template-columns:1fr}.gresult{flex-direction:column}}
+.godeep{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);background:light-dark(rgba(127,214,255,.15),rgba(127,214,255,.08))}
+.dread{padding:20px;border-radius:20px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.04))}
+.dhead{display:flex;gap:16px;align-items:center;margin-bottom:8px}.dhead h3{margin:0;font-size:30px}
+.dmsg{font-size:18px}
 .spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
@@ -542,15 +546,19 @@ function gameResult(){
   return {key, ...ARCH[key], score};
 }
 function renderGame(host){
-  const g = state.game, i = g.answers.length, cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff"];
+  const g = state.game;
+  if(!g.deep) g.deep = {on:false, answers:[], choices:[], reacted:false, pick:null};
+  if(g.deep.on) return renderDeep(host);
+  const i = g.answers.length, cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff"];
   const meter = `<div class="meter" aria-label="${i} of 5 scenarios played">${GAME.map((s,j) => `<span style="${j < i ? `background:${cols[j]}` : ""}"${j === i && !g.reacted ? ' class="now"' : ""}>${s.glyph}${VS}</span>`).join("")}</div>`;
   if(i >= GAME.length && !g.reacted){
     const R = gameResult(), total = GAME.length;
     host.innerHTML = meter + `<div class="gresult pop"><span class="garch glyph" style="background:${R.color}">${R.glyph}${VS}</span>
       <div><p class="small muted" style="margin:0">Your spirit archetype</p><h3>${esc(R.name)}</h3><p>${esc(R.text)}</p>
       <div class="gbars">${Object.entries(R.score).map(([k,v]) => `<div><span>${esc(ARCH[k].name.replace("The ",""))}</span><b style="width:${v/total*100}%;background:${ARCH[k].color}"></b></div>`).join("")}</div>
-      <button type="button" class="btn ghost" id="gReplay" style="margin-top:12px">Play again</button></div></div>`;
-    $("gReplay").onclick = () => { state.game = {answers:[], reacted:false}; snap(); renderGame(host); };
+      <div class="godeep"><b>Go deeper?</b> Take a six-step journey to the Prism Temple, choosing what you'd do at every turn, and receive one of 88 deeper readings.<br><button type="button" class="btn" id="gDeep" style="margin-top:10px">Go deeper</button></div>
+      <p class="small muted" style="margin:10px 0 0">Or press “Reveal my quick reading” below.</p></div></div>`;
+    $("gDeep").onclick = () => { g.deep.on = true; snap(); renderDeep(host); host.scrollIntoView({behavior:"smooth", block:"start"}); };
     sparkle(host.querySelector(".garch"));
     return;
   }
@@ -563,6 +571,176 @@ function renderGame(host){
     const j = +b.dataset.j; g.answers.push(sc.opts[j].a); g.lastOpt = j; g.reacted = true; snap(); renderGame(host); sparkle(host.querySelector(`.opt[data-j="${j}"]`));
   });
   const nx = $("gNext"); if(nx) nx.onclick = () => { g.reacted = false; snap(); renderGame(host); };
+}
+
+/* ---------- Go deeper: six-step journey and 88 readings ---------- */
+const JOURNEY = [
+  {theme:"The path", glyph:"☽", story:"Night falls and you stand where a moonlit path splits four ways. A soft voice says, “Choose the way that feels like home.” You…", opts:[
+    {t:"Take the path lined with glowing healing herbs", a:"healer", d:"followed the healing herbs", r:"The herbs brush your hands and a quiet calm settles in."},
+    {t:"Follow the path toward a trail of falling stars", a:"seeker", d:"chased the falling stars", r:"A star lands at your feet, as if it was waiting for you."},
+    {t:"Choose the old stone path, worn smooth by wise travelers", a:"sage", d:"walked the old stone path", r:"Every stone feels steady. Others found their way here, and so will you."},
+    {t:"Run down the path where music and firelight are coming from", a:"spark", d:"ran toward the music and firelight", r:"Laughter rises ahead. Your heart speeds up in the best way."}]},
+  {theme:"The river", glyph:"♆", story:"A wide river blocks your way. The water is clear and cool, and you can't see the other side. You…", opts:[
+    {t:"Kneel, touch the water and thank it before crossing", a:"healer", d:"thanked the river", r:"The river warms under your fingers and a stepping stone rises."},
+    {t:"Build a small raft and trust the current to carry you", a:"seeker", d:"trusted the current", r:"The current is gentle. It knows the way, and so does your soul."},
+    {t:"Walk the bank patiently until you find the shallow crossing", a:"sage", d:"waited for the shallow crossing", r:"There it is: a safe, easy crossing for anyone patient enough to look."},
+    {t:"Dive in and swim across with all your strength", a:"spark", d:"dove straight into the river", r:"Cold, bright, alive! You come out laughing on the far shore."}]},
+  {theme:"The stranger", glyph:"♀", story:"On the far shore a traveler sits alone, cloak torn, clearly lost and tired. You…", opts:[
+    {t:"Sit beside them, share your water and simply listen", a:"healer", d:"sat with the lost traveler", r:"Their shoulders drop. Being heard was what they needed most."},
+    {t:"Ask where they're headed and invite them to walk with you", a:"seeker", d:"invited the traveler along", r:"Two paths become one, and the journey feels brighter."},
+    {t:"Show them the stars and how to find their own way", a:"sage", d:"taught the traveler to read the stars", r:"Their eyes light up. You gave them something no one can take away."},
+    {t:"Make them laugh and share the snack you saved", a:"spark", d:"made the traveler laugh", r:"Laughter echoes through the trees. Joy is a kind of medicine."}]},
+  {theme:"The storm", glyph:"♂", story:"Thunder rolls in. Wind bends the trees and the rain begins to pour. You…", opts:[
+    {t:"Find shelter and make sure everyone nearby is safe", a:"healer", d:"sheltered everyone from the storm", r:"Under the roots of a great tree, everyone is warm and safe."},
+    {t:"Climb to a high rock to watch the lightning dance", a:"seeker", d:"watched the lightning dance", r:"The sky splits into silver rivers. Even storms are beautiful."},
+    {t:"Breathe slowly, stay still and wait for it to pass", a:"sage", d:"stayed still until the storm passed", r:"The storm moves on. Your calm outlasted it."},
+    {t:"Throw your arms wide and dance in the rain", a:"spark", d:"danced in the rain", r:"Soaked and shining. The storm couldn't dim you at all."}]},
+  {theme:"The mirror", glyph:"♄", story:"In a quiet clearing stands a silver mirror. It shows the part of you that you usually hide. You…", opts:[
+    {t:"Reach out and hug your reflection", a:"healer", d:"hugged your hidden self", r:"The reflection hugs back. Nothing about you needs to be hidden."},
+    {t:"Ask your reflection what it's trying to teach you", a:"seeker", d:"asked your shadow what it knows", r:"It whispers a truth you'll understand more each day."},
+    {t:"Look calmly and name what you see without judging", a:"sage", d:"looked at your shadow with calm eyes", r:"Seen clearly, it isn't scary at all. It's simply part of you."},
+    {t:"Smile at it boldly and tell it you're not afraid", a:"spark", d:"smiled boldly at your shadow", r:"Your reflection grins back. You're braver than you knew."}]},
+  {theme:"The temple", glyph:"✧", story:"At dawn you reach the Prism Temple. Light pours through its crystal walls and you may leave one offering. You leave…", opts:[
+    {t:"A promise to be gentler with yourself", a:"healer", d:"promised to be gentler with yourself", r:"The walls glow rose-gold. Your promise is received."},
+    {t:"A question you'd love the universe to answer", a:"seeker", d:"left a question for the universe", r:"A breeze carries your question upward. Watch for the answer."},
+    {t:"A small stone carrying a lesson you've learned", a:"sage", d:"left a stone holding your wisdom", r:"Your stone joins thousands of others. Your wisdom matters."},
+    {t:"A song, sung loudly, just for the joy of it", a:"spark", d:"sang your song in the temple", r:"Your song fills every crystal with color. The temple is singing back."}]}
+];
+
+// 22 readings per archetype = 88 in all: [title, message, affirmation, action]
+const DEEP = {
+ healer:[
+  ["The Gentle Tide","Healing rarely arrives all at once; it comes in waves. Let yourself rest between them and trust that each wave carries something away.","I heal at my own pace, and my pace is perfect.","Take three slow breaths whenever you wash your hands today."],
+  ["Moonlit Mercy","You have been carrying more than anyone knows. Tonight, set one burden down, even just for an hour.","I am allowed to rest without earning it.","Before bed, name one thing you're putting down until morning."],
+  ["The Soft Shield","Gentleness is not weakness; it is strength that chooses kindness. Your softness protects the people you love.","My tenderness is a form of power.","Speak to yourself today exactly as you'd speak to a dear friend."],
+  ["Rose Water","Old hurts are ready to be rinsed away. You don't have to understand every wound to let it heal.","I release what I no longer need to carry.","Write one old hurt on paper, then tear it up and let it go."],
+  ["The Healer's Cup","You pour into everyone. Now it's your turn to be filled, by rest, beauty and people who give back.","I receive love as freely as I give it.","Let someone help you with one small thing this week."],
+  ["Inner Child Garden","A younger version of you is still waiting to be told they did well. Today, tell them.","I am proud of who I was and who I'm becoming.","Do one thing your ten-year-old self would have loved."],
+  ["The Quiet Harbor","Not every storm needs to be fought. Sometimes the bravest thing is to rest in a safe harbor until the sea calms.","I am safe to slow down.","Spend ten minutes today doing absolutely nothing, on purpose."],
+  ["Tears Like Rain","Tears are not a breakdown; they are a release. Like rain, they make room for new growth.","My feelings move through me and leave me lighter.","Let yourself feel one emotion fully today without fixing it."],
+  ["The Golden Seam","Like pottery mended with gold, your healed places make you more beautiful, not less.","My scars are proof of my strength.","Look at one hard moment from your past and name what it taught you."],
+  ["Sacred Boundaries","Saying no to what drains you is saying yes to what heals you. Boundaries are love with a shape.","My no is as sacred as my yes.","Decline one thing this week that doesn't feel right."],
+  ["The Listening Heart","Your heart has been speaking quietly. Slow down long enough to hear what it truly wants.","I trust the wisdom of my heart.","Place a hand on your chest and ask, “What do you need?”"],
+  ["Warm Hands","Your care makes people feel at home. Remember to make a home inside yourself too.","I am a safe place for myself.","Make your space a little cozier today with a candle, blanket or flower."],
+  ["The Grief Lantern","Love that has lost something doesn't disappear; it becomes a light you carry. Let it guide you gently.","My love continues, and so do I.","Light a candle for someone or something you miss."],
+  ["Soft Mornings","Begin your days more gently. The way you wake up shapes the way you live.","I greet each day with kindness.","Spend the first five minutes of tomorrow without your phone."],
+  ["The Compassion Well","Your compassion runs deep. Draw from it for yourself first, and there will be plenty for everyone.","I deserve my own compassion.","Forgive yourself for one small mistake from this week."],
+  ["Mended Threads","Relationships, like fabric, can be repaired with patience. One kind word can begin the mending.","I open my heart to healing connections.","Send a warm message to someone you've drifted from."],
+  ["The Sanctuary Within","You don't have to go anywhere to find peace. There is a quiet room inside you, always open.","Peace lives within me.","Close your eyes and picture a peaceful place for two minutes."],
+  ["Healing Waters","Water remembers how to find its way around every obstacle. So do you.","I flow around what blocks me.","Drink a full glass of water slowly and mindfully."],
+  ["The Tender Warrior","You've fought battles quietly that others never saw. You are allowed to lay down your armor now.","I am strong enough to be soft.","Do one thing purely for comfort today."],
+  ["Renewal Moon","Every month the moon empties and fills again. Endings are part of becoming whole.","I trust the cycles of my life.","Look at the moon tonight and make one gentle wish."],
+  ["The Kind Mirror","When you look in the mirror, look for what's right before what's wrong. You have been missing your own beauty.","I see myself with loving eyes.","Name three things you like about yourself out loud."],
+  ["Heart's Return","Whatever pulled you away from yourself, you're finding your way back. Welcome home.","I am returning to who I truly am.","Revisit a song, place or hobby that once made you feel like you."]],
+ seeker:[
+  ["The Open Horizon","There is more out there for you than you've allowed yourself to imagine. Lift your eyes and let the horizon widen.","My life is full of possibility.","Write down one dream you've never said out loud."],
+  ["Star Map","You're guided even when you can't see the path. Small signs are pointing the way; start noticing them.","I am guided and supported.","Pay attention to one repeating number, word or image this week."],
+  ["The Curious Heart","Your questions are sacred. Each one is a door, and you were born to open doors.","My curiosity leads me to wonder.","Learn one completely new thing today, just for fun."],
+  ["Winds of Change","Change is arriving like a fresh breeze. Open the windows of your life and let it in.","I welcome change as a friend.","Rearrange one small corner of your home."],
+  ["The Wandering Soul","Not all who wander are lost. Your detours are part of the map.","Every step is part of my path.","Take a different route somewhere today and notice what you see."],
+  ["Synchronicity","The universe is winking at you. Coincidences are conversations; reply with gratitude.","I am in flow with life.","Say thank you each time something lucky happens today."],
+  ["The Dream Keeper","Your dreams are messages from deep within. Write them down and watch the patterns appear.","My inner world holds wisdom.","Keep a notebook by your bed for one week."],
+  ["Door Number Three","When two choices feel wrong, look for the third door. There's almost always another way.","I see options where others see walls.","Brainstorm three new solutions to one problem you're facing."],
+  ["The Night Sky","Looking up at the stars puts everything in perspective. Your worries are small; your spirit is vast.","I am part of something infinite.","Spend five minutes looking at the sky tonight."],
+  ["Feather on the Wind","Loosen your grip on how things should go. Lightness will carry you further than force.","I let life surprise me.","Say yes to one unplanned invitation this week."],
+  ["The Explorer's Compass","Your intuition is a compass that never lies. Trust the pull you feel, even if you can't explain it.","I trust my inner knowing.","Make one small choice today based purely on gut feeling."],
+  ["New Moon Seeds","This is a time for planting intentions. What you begin now with an open heart will grow.","I plant seeds of joy and purpose.","Write one intention and keep it somewhere you'll see daily."],
+  ["The Bridge","You're between who you were and who you're becoming. Bridges are beautiful places to stand.","I honor my in-between seasons.","Write a short letter to your future self."],
+  ["Wonder Walk","Wonder is everywhere for those who look. Let yourself be amazed by ordinary things.","My world is full of small miracles.","Take a walk and find three beautiful details you've never noticed."],
+  ["The Pilgrim","Your life is a sacred journey, not a race. Every place you've been has prepared you for where you're going.","My journey has meaning.","Visit a place that feels peaceful or holy to you."],
+  ["Kite and String","Freedom and roots work together. Like a kite, you fly highest when something holds you steady.","I am free and I am held.","Call someone who keeps you grounded."],
+  ["The Unwritten Page","Tomorrow is a blank page. You hold the pen, and the story can change at any line.","I write my own story.","Try one tiny new habit tomorrow morning."],
+  ["Silver Thread","You're connected to everyone and everything by invisible threads. You are never truly alone.","I belong to the web of life.","Smile at a stranger or thank someone who serves you today."],
+  ["The Big Question","There's a question your soul keeps asking. Stop rushing the answer; live inside the question for a while.","I am at peace with not knowing yet.","Journal for ten minutes on one big life question."],
+  ["Sky Without Edges","You've been thinking too small about yourself. Your spirit has no edges.","I am limitless in spirit.","Describe your ideal life in one bold paragraph."],
+  ["The Traveler's Gift","Every person you meet carries a gift for you, sometimes a lesson, sometimes a joy. Stay open.","I learn from everyone I meet.","Ask someone a question you've never asked them before."],
+  ["Dawn Seeker","A new chapter is dawning. You can feel it in your bones; trust that feeling.","Something wonderful is beginning.","Watch a sunrise or simply greet the morning with a stretch."]],
+ sage:[
+  ["The Patient Root","Deep roots grow slowly, and that's why they hold. Your quiet progress is building something strong.","Slow growth is still growth.","Celebrate one small win from this week."],
+  ["Clear Water","When water is still, you can see to the bottom. Be still, and clarity will come.","Stillness brings me clarity.","Sit in silence for five minutes before making your next decision."],
+  ["The Mountain Keeper","Like a mountain, you stay steady while weather passes. People lean on your calm.","I am steady and strong.","Stand tall, feet planted, and take five grounding breaths."],
+  ["One Stone at a Time","Big walls are built one stone at a time. You don't need the whole plan; you need the next stone.","I take one step, then the next.","Choose one small task and finish it completely."],
+  ["The Wise Owl","You already know more than you think. Trust the wisdom you've earned.","My experience has made me wise.","Write down three lessons life has taught you."],
+  ["Seasons of the Soul","Not every season is for blooming. Winter rest prepares the ground for spring.","I honor every season of my life.","Ask yourself which season you're in and what it needs."],
+  ["The Steady Lamp","You don't need to be a bonfire. A steady lamp can light the way for years.","My consistency is my strength.","Repeat one healthy habit every day this week."],
+  ["Simple Abundance","Joy lives in simple things: good bread, warm light, quiet company. You already have more than enough.","I have enough and I am enough.","List ten simple things you're grateful for."],
+  ["The Harvest","You've been planting for a long time. It's time to gather what you've grown and enjoy it.","I deserve to enjoy my harvest.","Treat yourself for something you've worked hard on."],
+  ["Balanced Scales","Give and rest, work and play, others and self. Balance isn't perfect; it's a gentle, daily adjustment.","I bring my life into balance.","Swap one hour of work or worry for rest this week."],
+  ["The Stone Circle","Your wisdom grows stronger when shared. Gather with people who make you think and grow.","I am enriched by wise company.","Have a deep conversation with someone you respect."],
+  ["Morning Ritual","How you begin your day sets its course. A small ritual can anchor everything.","My routines support my growth.","Create a simple five-minute morning ritual."],
+  ["The Quiet Library","There's a book, teacher or idea waiting to change your life. Follow your interest.","I am always learning.","Read ten pages of something that inspires you."],
+  ["Ground and Sky","Keep your feet on the earth and your eyes on the stars. Practical steps make big dreams real.","My dreams have strong foundations.","Turn one dream into a three-step plan."],
+  ["The Calm Center","Life swirls, but you can stand in the eye of the storm. Return to your breath, your center.","I return to my calm center.","Breathe in for four and out for six whenever stress rises."],
+  ["Ancient Oak","Like an old oak, you've weathered storms and kept growing. Your resilience is quiet but deep.","I have survived and I will thrive.","Spend time near a tree and notice its strength."],
+  ["The Discerning Eye","Not every opinion deserves your energy. Keep what's true; let the rest pass by.","I choose what I let in.","Mute or step back from one source of negativity."],
+  ["Well-Tended Garden","Your mind is a garden. Pull a few weeds, water what you love and watch it flourish.","I tend my mind with care.","Replace one negative thought with a kind one, three times today."],
+  ["The Legacy Stone","What you build with love will outlast you. Your kindness is planting trees whose shade others will enjoy.","My life makes a lasting difference.","Do one kind thing that no one will ever know about."],
+  ["Enough for Today","You don't have to solve your whole life today. Do today's part well and let tomorrow take care of itself.","Today, I am doing enough.","Write tomorrow's top three tasks, then rest."],
+  ["The Practice","Mastery is just practice, repeated with love. Every day you show up, you grow.","I grow stronger with every practice.","Spend fifteen minutes on a skill you want to grow."],
+  ["Crystal Clarity","The answer you've been searching for is simpler than you think. Strip away the noise.","Simple truths guide me.","Write your problem in one sentence, then its simplest solution."]],
+ spark:[
+  ["The Bright Flame","Your light isn't too much; it's exactly what the world needs. Stop dimming yourself for comfortable rooms.","I shine fully and freely.","Wear something today that makes you feel radiant."],
+  ["Sunrise Courage","A brave new beginning is calling you. Fear is just excitement that hasn't learned to breathe.","I turn fear into fuel.","Do one thing today that makes you a little nervous."],
+  ["The Dance Floor","Your body knows how to release what your mind holds onto. Move it, shake it, let it go.","Joy moves through my body.","Dance to one full song, alone or with others."],
+  ["Spark of Creation","Something wants to be created through you: a song, a plan, a painting, a party. Say yes.","I am a channel for creativity.","Make something with your hands today."],
+  ["The Laughing Sun","Laughter is a form of prayer. When you laugh, the universe laughs with you.","I choose joy, even in small moments.","Watch or read something that makes you laugh out loud."],
+  ["Bold Voice","What you have to say matters. Speak up; someone is waiting to hear exactly your words.","My voice deserves to be heard.","Share one honest opinion you usually keep quiet."],
+  ["The Phoenix","You've risen before, and you'll rise again, brighter each time. Endings are fuel for new fire.","I rise from every challenge.","Write down one way a past setback made you stronger."],
+  ["Main Character Energy","This is your story, and you're the lead. Make choices that make your future self proud.","I am the hero of my own life.","Make one decision today purely for your own happiness."],
+  ["The Celebration","You've accomplished more than you give yourself credit for. It's time to celebrate.","I celebrate how far I've come.","Throw yourself a small celebration this week."],
+  ["Fire in the Belly","Your passion is a compass. Follow what makes your heart race.","My passion guides me.","Spend thirty minutes on something you love doing."],
+  ["The Leap","You've been standing at the edge long enough. The net will appear when you leap.","I trust myself to leap.","Take one concrete step toward something you've been putting off."],
+  ["Golden Hour","Some of the most beautiful light comes right before the sun sets. Your best moments may still be ahead.","My best days are still unfolding.","Go outside during golden hour and soak it in."],
+  ["The Playful Spirit","You've been taking life too seriously. Play is not a waste of time; it's medicine.","I make room for play.","Do something playful today with no purpose at all."],
+  ["Lightning Strike","Inspiration is coming fast. Catch the ideas as they arrive and act on one quickly.","I act on my inspiration.","Write down every idea you have today."],
+  ["The Torchbearer","Your courage gives others permission to be brave. You're leading by example, even when you don't know it.","My courage inspires others.","Encourage someone who's facing a challenge."],
+  ["Bonfire Circle","Gather your people. Joy multiplies when it's shared around the fire.","I am surrounded by warmth and connection.","Plan a get-together with people who light you up."],
+  ["The Fearless Heart","Love boldly, live fully, risk openly. A guarded life is safe but small.","I open my heart fearlessly.","Tell someone you love them today."],
+  ["Momentum","You've started something good. Keep the energy rolling; small daily action builds unstoppable momentum.","I keep moving forward with joy.","Do one thing today that builds on yesterday."],
+  ["The Radiant Self","Confidence isn't about being perfect; it's about being proudly yourself. Let people see the real you.","I am proud of exactly who I am.","Post, share or say something authentically you."],
+  ["Spontaneous Joy","The best moments are often unplanned. Leave room in your life for magic.","I welcome delightful surprises.","Do something spontaneous this weekend."],
+  ["The Victory Lap","Look back at the mountains you've climbed. You did that, and you can do it again.","I am capable of amazing things.","List five things you've achieved that once felt impossible."],
+  ["Electric Soul","Your energy is contagious. Use it to light up rooms, lift spirits and start good things.","My energy brings light to the world.","Bring your brightest energy to one interaction today."]]
+};
+const DEEP_ORDER = ["healer","seeker","sage","spark"];
+function pickDeep(){
+  const ans = state.game.deep.answers, score = {healer:0, seeker:0, sage:0, spark:0};
+  ans.forEach(a => score[a]++);
+  const top = Math.max(...Object.values(score)), tied = DEEP_ORDER.filter(k => score[k] === top);
+  const arch = tied[Math.floor(Math.random() * tied.length)], idx = Math.floor(Math.random() * DEEP[arch].length);
+  return {arch, idx, score};
+}
+function deepReading(){
+  const D = state.game.deep; if(!D.pick) return null;
+  const [title, message, affirm, action] = DEEP[D.pick.arch][D.pick.idx], A = ARCH[D.pick.arch];
+  const did = D.choices.map((j,i) => JOURNEY[i].opts[j].d);
+  const n = DEEP_ORDER.indexOf(D.pick.arch) * 22 + D.pick.idx + 1, count = D.pick.score[D.pick.arch];
+  const reflection = `On your journey you ${did.slice(0,-1).join(", ")} and ${did[did.length-1]}. ${count} of your 6 choices walked the path of ${A.name.replace(/^The /, "the ")}, ${A.power.toLowerCase()}.`;
+  return {n, title, message, affirm, action, reflection, A};
+}
+function renderDeep(host){
+  const D = state.game.deep, i = D.answers.length, cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff","#a99bff"];
+  const meter = `<div class="meter" aria-label="${i} of 6 steps">${JOURNEY.map((s,j) => `<span style="${j < i ? `background:${cols[j]}` : ""}"${j === i && !D.reacted ? ' class="now"' : ""}>${s.glyph}${VS}</span>`).join("")}</div>`;
+  if(i >= JOURNEY.length && !D.reacted){
+    if(!D.pick){ D.pick = pickDeep(); snap(); }
+    const R = deepReading();
+    host.innerHTML = meter + `<div class="dread pop"><div class="dhead"><span class="garch glyph" style="background:${R.A.color}">${R.A.glyph}${VS}</span>
+      <div><p class="small muted" style="margin:0">Your deeper reading · No. ${R.n} of 88</p><h3>${esc(R.title)}</h3></div></div>
+      <p class="muted">${esc(R.reflection)}</p><p class="dmsg">${esc(R.message)}</p>
+      <p class="qaff">“${esc(R.affirm)}”</p><p><b>Try this:</b> ${esc(R.action)}</p>
+      <p class="small muted">Press “Reveal my quick reading” below to continue your journey.</p></div>`;
+    sparkle(host.querySelector(".garch"));
+    return;
+  }
+  const idx = D.reacted ? i - 1 : i, sc = JOURNEY[idx];
+  host.innerHTML = meter + `<div class="scenario pop"><p class="gtheme"><span class="glyph">${sc.glyph}${VS}</span> Step ${idx+1} of 6 · ${esc(sc.theme)}</p>
+    <h3>${esc(sc.story)}</h3>
+    <div class="opts">${sc.opts.map((o,j) => `<button type="button" class="opt" data-j="${j}" ${D.reacted ? "disabled" : ""} aria-pressed="${D.reacted && j === D.choices[idx]}"><b>${"ABCD"[j]}</b><span>${esc(o.t)}</span></button>`).join("")}</div>
+    ${D.reacted ? `<div class="react pop">${esc(sc.opts[D.choices[idx]].r)}</div><button type="button" class="btn" id="dNext" style="margin-top:12px">${i >= JOURNEY.length ? "Receive my deeper reading" : "Continue the journey"}</button>` : ""}</div>`;
+  host.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const j = +b.dataset.j; D.answers.push(sc.opts[j].a); D.choices.push(j); D.reacted = true; snap(); renderDeep(host); sparkle(host.querySelector(`.opt[data-j="${j}"]`));
+  });
+  const nx = $("dNext"); if(nx) nx.onclick = () => { D.reacted = false; snap(); renderDeep(host); };
 }
 
 /* ---------- Questionnaire ---------- */
@@ -598,7 +776,7 @@ const STEPS = [
  {key:"finish", name:"Last step"}
 ];
 const QUICK_LAST = 4; // index of the quick reading step
-let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, game:{answers:[], reacted:false}};
+let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
 STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
 
 const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
@@ -766,8 +944,11 @@ $("jform").addEventListener("submit", e => {
   if(st.type === "pick" && !state.picks[st.key]) return $("jerr").textContent = "Tap the picture that speaks to you first.";
   if(st.key === "game"){
     if(!gameResult() || state.game.reacted) return $("jerr").textContent = "Finish all five scenarios to reveal your archetype first.";
+    if(state.game.deep && state.game.deep.on && !state.game.deep.pick) return $("jerr").textContent = "Finish your six-step journey to receive your deeper reading first.";
     const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light"), q = quickReading(), R = gameResult();
     saveRecord("quick", {email:"", name:"", input:`Quick reading from pictures: ${sc.label} / ${cr.label} / ${li.label} · Spirit game: ${R.name}`, output:[q.title, ...q.lines, q.affirm, q.ritual].join("\n")});
+    const DR = deepReading();
+    if(DR) saveRecord("quick", {email:"", name:"", input:`Deeper journey choices: ${state.game.deep.choices.map((j,i) => JOURNEY[i].theme + " → " + JOURNEY[i].opts[j].t).join("; ")}`, output:`Deeper reading No. ${DR.n} of 88: ${DR.title}\n${DR.reflection}\n${DR.message}\n${DR.affirm}\n${DR.action}`});
   }
   if(st.key === "finish"){
     const em = state.profile.email.trim();
@@ -814,6 +995,8 @@ function profileText(){
   t += `Picture choices: scene "${sc ? sc.label + " (" + sc.el + ")" : "none"}", crystal "${cr ? cr.label : "none"}", light "${li ? li.label + " (" + li.meaning + ")" : "none"}"\n`;
   const R = gameResult();
   if(R) t += `Spiritual Select game result: ${R.name} (${R.power}). Choices: ${state.game.answers.map((a,i) => GAME[i].theme + " → " + ARCH[a].name).join("; ")}\n`;
+  const DR = deepReading();
+  if(DR) t += `Deeper journey: ${DR.reflection} Their deeper reading was "${DR.title}": ${DR.message}\n`;
   STEPS.filter(s => s.blanks).forEach(s => { const a = state.ans[s.key];
     t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`;
     s.blanks.forEach((b,i) => t += `${b}… ${a.text[i].trim() || "(left blank)"}\n`); });
