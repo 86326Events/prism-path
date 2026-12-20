@@ -278,7 +278,7 @@ footer button{background:none;border:0;color:var(--soft);font:inherit;text-decor
 /* ---------- Site settings: the keeper can edit these ---------- */
 const DONATE_BASE = "";          // e.g. "https://www.paypal.com/paypalme/YourName" (amount is added) or a Stripe Payment Link
 const DONATE_ADDS_AMOUNT = true; // true for PayPal.me links; false for Stripe Payment Links
-const FORM_ENDPOINT = "";        // optional: a Formspree/Google Apps Script URL used when the page is hosted outside Claude
+const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw1svzbihWznTSQ7Px0P_XhJcfXeXjkZc8JsnOsf4-KXtwEq4qNolc4E7MswcvhXPh4/exec";        // optional: a Formspree/Google Apps Script URL used when the page is hosted outside Claude
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
