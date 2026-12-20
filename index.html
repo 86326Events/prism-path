@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prism Path</title>
-<meta name="claude:search" content="Prism Path is an ethereal mind, body and spirit sanctuary website. Visitors tap pictures of a scene, a crystal and a color of light for an instant quick reading, then can go deeper with tap questions about strengths, weaknesses, opportunities, threats, recreation, aspirations and family plus fill-in-the-blank sentences, for a full reading with affirmations, food for body and spirit, astrology, crystals and metals, steps, and a geometric mandala with hidden suns. It also has a question box, donations and a follow-up call request, in a soft rainbow, inclusive style.">
+<meta name="claude:search" content="Prism Path is an ethereal mind, body and spirit sanctuary website. Visitors tap pictures of a scene, a crystal and a color of light and play a five-scenario spirit archetype game for an instant quick reading, then can go deeper with tap questions about strengths, weaknesses, opportunities, threats, recreation, aspirations and family plus fill-in-the-blank sentences, for a full reading with affirmations, food for body and spirit, astrology, crystals and metals, steps, and a geometric mandala with hidden suns. It also has a question box, donations and a follow-up call request, in a soft rainbow, inclusive style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -115,14 +115,30 @@ nav .links a:hover{color:var(--ink)}
 .bgroup{margin:0 0 18px}.bgroup h4{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}.bgroup .glyph{color:var(--acc);font-size:20px}
 .blank{display:block;margin:8px 0;font-weight:600}.blank span{display:block;margin-bottom:4px}.blank textarea{min-height:54px;font-weight:400}
 @media(max-width:640px){.quick{grid-template-columns:1fr}.qart{max-width:240px;margin:0 auto}}
+.meter{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.meter span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:18px;color:#1d1638;background:var(--card)}
+.meter span.now{border-color:var(--acc);box-shadow:0 0 0 3px light-dark(rgba(184,36,111,.2),rgba(255,148,203,.25));color:var(--ink)}
+.gtheme{font-weight:800;color:var(--acc);margin:0 0 4px}
+.scenario h3{font-size:26px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15.5px/1.4 "Nunito Sans",sans-serif;cursor:pointer;min-height:64px;transition:transform .2s}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--spec);color:#1d1638;font-size:14px}
+.opt:not([disabled]):hover{transform:translateY(-2px)}
+.opt[disabled]{opacity:.45;cursor:default}.opt[aria-pressed=true]{opacity:1;border-color:#a99bff;box-shadow:0 0 0 3px rgba(169,155,255,.4)}
+.gresult{display:flex;gap:18px;align-items:flex-start;padding:18px;border-radius:20px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04))}
+.garch{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:44px;color:#1d1638;animation:spin 1.4s ease}
+.gbars{display:grid;gap:6px;margin-top:8px;font-size:14px}.gbars div{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px}.gbars b{display:block;height:10px;border-radius:9px;min-width:3px}
+.qarch{display:flex;gap:12px;align-items:flex-start;margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:light-dark(rgba(169,155,255,.12),rgba(169,155,255,.1))}
+.qarch .glyph{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#1d1638}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.gresult{flex-direction:column}}
 .spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
 <section id="journey" class="wrap">
   <h2 style="text-align:center">Your reflection journey</h2>
-  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Tap three pictures for an instant quick reading. Then, if you like, go deeper with a few taps and fill-in-the-blank sentences for your full reading.</p>
+  <p class="muted" style="text-align:center;max-width:40em;margin:0 auto 22px">Tap three pictures and play a quick spirit game for an instant reading. Then, if you like, go deeper with a few taps and fill-in-the-blank sentences for your full reading.</p>
   <div class="card jcard">
-    <div class="steplabel"><span id="stepName">Your scene</span><span id="stepCount">Quick reading · 1 of 4</span></div>
+    <div class="steplabel"><span id="stepName">Your scene</span><span id="stepCount">Quick reading · 1 of 5</span></div>
     <div class="prog"><b id="progBar"></b></div>
     <form id="jform" novalidate>
       <div id="stepBody"></div>
@@ -451,11 +467,88 @@ const PICKS = {
   ]
 };
 
+/* ---------- Spiritual Select game ---------- */
+const ARCH = {
+  healer:{name:"The Moon Healer", glyph:"☽", el:"Water", color:"#a99bff",
+    text:"You mend what's broken with patience and deep feeling. People feel safe around you, and your tenderness is a form of power.",
+    power:"Turning pain into compassion", practice:"Each night, place a hand on your heart and name one thing you forgive yourself for."},
+  seeker:{name:"The Star Seeker", glyph:"✧", el:"Air", color:"#7fd6ff",
+    text:"You're drawn to wonder, meaning and the bigger picture. Your curiosity opens doors that others never notice.",
+    power:"Finding meaning in mystery", practice:"Step outside each evening, look up, and ask one question you'd love the universe to answer."},
+  sage:{name:"The Earth Sage", glyph:"♄", el:"Earth", color:"#8ee6a6",
+    text:"You bring calm, clarity and grounded wisdom. You see patterns, make thoughtful choices and help others find their footing.",
+    power:"Steady, clear-eyed wisdom", practice:"Write three lines each morning: what you know, what you need, and one small next step."},
+  spark:{name:"The Sun Spark", glyph:"☉", el:"Fire", color:"#ffb86b",
+    text:"You heal through movement, joy and bold energy. When you shine, you give everyone around you permission to shine too.",
+    power:"Igniting joy and courage", practice:"Once a day, move your body to one song you love, as freely as you dare."}
+};
+const GAME = [
+  {theme:"Feeling", glyph:"☽", story:"On a quiet evening, a wave of sadness arrives out of nowhere. You…", opts:[
+    {t:"Let the tears come and write down what they're telling you", a:"healer", r:"Feelings that are felt can finally move. That's real healing."},
+    {t:"Step outside and look for the first star", a:"seeker", r:"Looking up reminds you that you're part of something vast."},
+    {t:"Make tea and gently ask yourself what stirred it up", a:"sage", r:"Curiosity instead of judgment. Very wise."},
+    {t:"Put on music and dance it through your body", a:"spark", r:"Emotion is energy in motion, and you let it move!"}]},
+  {theme:"Spirit", glyph:"✧", story:"Deep in an old forest you find a hidden door. Inside, a glowing room offers you one gift. You take…", opts:[
+    {t:"A bowl of moonwater that heals old wounds", a:"healer", r:"The moonwater shimmers. Something old in you softens."},
+    {t:"A map of stars that leads somewhere new", a:"seeker", r:"The map unrolls itself. Adventure is calling your name."},
+    {t:"An ancient book of quiet wisdom", a:"sage", r:"The pages are warm. The answers were in you all along."},
+    {t:"A golden flame that never goes out", a:"spark", r:"The flame leaps to your palm and stays. It's yours now."}]},
+  {theme:"Mind", glyph:"☿", story:"It's 2 a.m. and your thoughts are racing. You…", opts:[
+    {t:"Rest a hand on your heart and breathe with it", a:"healer", r:"Your heartbeat is the oldest lullaby there is."},
+    {t:"Imagine floating above your life to see the bigger picture", a:"seeker", r:"From up there, most worries look much smaller."},
+    {t:"Write every thought down until your mind is empty", a:"sage", r:"On paper, thoughts lose their grip. Clever."},
+    {t:"Get up, stretch and shake out the restless energy", a:"spark", r:"Sometimes the body has to go first, and the mind follows."}]},
+  {theme:"Body", glyph:"♀", story:"Your body whispers that it needs something today. You give it…", opts:[
+    {t:"A warm bath with salts and soft candlelight", a:"healer", r:"Warm water, soft light. Your body says thank you."},
+    {t:"A long walk somewhere you've never been", a:"seeker", r:"New paths wake up new parts of you."},
+    {t:"A nourishing meal, cooked slowly and mindfully", a:"sage", r:"Food made with love is medicine for body and soul."},
+    {t:"A sweaty workout or a wild dance session", a:"spark", r:"Pure life force! Your cells are cheering."}]},
+  {theme:"Connection", glyph:"♃", story:"A friend you love is going through a hard time. You…", opts:[
+    {t:"Sit with them and simply listen", a:"healer", r:"Being truly heard is one of the greatest gifts."},
+    {t:"Take them somewhere beautiful to shift their view", a:"seeker", r:"Beauty has a way of making room for hope."},
+    {t:"Help them make a clear, gentle plan", a:"sage", r:"A next step can feel like a lifeline."},
+    {t:"Make them laugh until they forget for a while", a:"spark", r:"Laughter is light breaking through. Beautiful."}]}
+];
+function gameResult(){
+  const ans = (state.game && state.game.answers) || [];
+  if(ans.length < GAME.length) return null;
+  const score = {healer:0, seeker:0, sage:0, spark:0};
+  ans.forEach(a => score[a]++);
+  const top = Math.max(...Object.values(score));
+  // ties go to the most recent of the tied answers
+  const key = [...ans].reverse().find(a => score[a] === top);
+  return {key, ...ARCH[key], score};
+}
+function renderGame(host){
+  const g = state.game, i = g.answers.length, cols = ["#ff8fb1","#ffb86b","#ffe27a","#8ee6a6","#7fd6ff"];
+  const meter = `<div class="meter" aria-label="${i} of 5 scenarios played">${GAME.map((s,j) => `<span style="${j < i ? `background:${cols[j]}` : ""}"${j === i && !g.reacted ? ' class="now"' : ""}>${s.glyph}${VS}</span>`).join("")}</div>`;
+  if(i >= GAME.length && !g.reacted){
+    const R = gameResult(), total = GAME.length;
+    host.innerHTML = meter + `<div class="gresult pop"><span class="garch glyph" style="background:${R.color}">${R.glyph}${VS}</span>
+      <div><p class="small muted" style="margin:0">Your spirit archetype</p><h3>${esc(R.name)}</h3><p>${esc(R.text)}</p>
+      <div class="gbars">${Object.entries(R.score).map(([k,v]) => `<div><span>${esc(ARCH[k].name.replace("The ",""))}</span><b style="width:${v/total*100}%;background:${ARCH[k].color}"></b></div>`).join("")}</div>
+      <button type="button" class="btn ghost" id="gReplay" style="margin-top:12px">Play again</button></div></div>`;
+    $("gReplay").onclick = () => { state.game = {answers:[], reacted:false}; snap(); renderGame(host); };
+    sparkle(host.querySelector(".garch"));
+    return;
+  }
+  const idx = g.reacted ? i - 1 : i, sc = GAME[idx], picked = g.reacted ? g.answers[idx] : null, pickedOpt = g.reacted ? sc.opts[g.lastOpt] : null;
+  host.innerHTML = meter + `<div class="scenario pop"><p class="gtheme"><span class="glyph">${sc.glyph}${VS}</span> Scenario ${idx+1} of 5 · ${esc(sc.theme)}</p>
+    <h3>${esc(sc.story)}</h3>
+    <div class="opts">${sc.opts.map((o,j) => `<button type="button" class="opt" data-j="${j}" ${g.reacted ? "disabled" : ""} aria-pressed="${g.reacted && j === g.lastOpt}"><b>${"ABCD"[j]}</b><span>${esc(o.t)}</span></button>`).join("")}</div>
+    ${g.reacted ? `<div class="react pop">${esc(pickedOpt.r)}</div><button type="button" class="btn" id="gNext" style="margin-top:12px">${i >= GAME.length ? "Reveal my spirit archetype" : "Next scenario"}</button>` : ""}</div>`;
+  host.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const j = +b.dataset.j; g.answers.push(sc.opts[j].a); g.lastOpt = j; g.reacted = true; snap(); renderGame(host); sparkle(host.querySelector(`.opt[data-j="${j}"]`));
+  });
+  const nx = $("gNext"); if(nx) nx.onclick = () => { g.reacted = false; snap(); renderGame(host); };
+}
+
 /* ---------- Questionnaire ---------- */
 const STEPS = [
  {key:"scene", name:"Your scene", type:"pick", title:"Which place calls to you right now?", hint:"Don't think. Just follow your eyes."},
  {key:"crystal", name:"Your stone", type:"pick", title:"Which crystal catches your eye?", hint:"The one you noticed first is the one."},
  {key:"light", name:"Your light", type:"pick", title:"Which color of light feels like you today?", hint:"Each color of the rainbow flag carries a meaning."},
+ {key:"game", name:"Spiritual Select"},
  {key:"quick", name:"Your quick reading"},
  {key:"strengths", name:"Strengths", glyph:"☉", intro:"Your light. What already works.",
   chips:["Empathy","Creativity","Resilience","Humor","Leadership","Loyalty","Intuition","Hard work","Curiosity","Adaptability"],
@@ -482,8 +575,8 @@ const STEPS = [
  {key:"blanks", name:"In your own words"},
  {key:"finish", name:"Last step"}
 ];
-const QUICK_LAST = 3; // index of the quick reading step
-let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}};
+const QUICK_LAST = 4; // index of the quick reading step
+let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, game:{answers:[], reacted:false}};
 STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
 
 const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
@@ -520,11 +613,12 @@ function quickReading(){
   };
 }
 function renderQuick(){
-  const q = quickReading(), art = drawArt(JSON.stringify(state.picks), {}), el = ELEMS[q.el];
+  const q = quickReading(), art = drawArt(JSON.stringify(state.picks) + state.game.answers.join(""), {}), el = ELEMS[q.el], R = gameResult();
   return `<div class="quick"><div class="qart">${art.svg}</div><div>
     <h3>${esc(q.title)}</h3>${q.lines.map(l => `<p>${esc(l)}</p>`).join("")}
     <p class="qaff">“${esc(q.affirm)}”</p>
     <p><b>Your tiny ritual:</b> ${esc(q.ritual)}</p>
+    ${R ? `<div class="qarch"><span class="glyph" style="background:${R.color}">${R.glyph}${VS}</span><div><b>${esc(R.name)}</b>: ${esc(R.power.toLowerCase())}.${R.el === q.el ? ` Your archetype and your scene share ${lower(q.el)} energy, a strong sign you're on your path.` : ` Your ${lower(R.el)} archetype balances your ${lower(q.el)} scene beautifully.`}<br><span class="muted">${esc(R.practice)}</span></div></div>` : ""}
     <p class="small muted"><span class="glyph" style="color:${el.c}">${el.g}</span> ${esc(q.el)}: ${esc(el.t)}</p></div></div>
     <div class="deeper"><b>Want the full reading?</b> A few taps and some fill-in-the-blank sentences unlock a longer reading with your sign, crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
 }
@@ -540,7 +634,8 @@ function guideLine(key){
     case "scene": return "Hello, and welcome. I'm your Prism guide. Let's begin gently, with pictures instead of questions.";
     case "crystal": return sc ? `${sc.label}. I can already feel your ${lower(sc.el)} energy. Now, let's find a stone to travel with you.` : "Let's find a stone to travel with you.";
     case "light": return cr ? `${cr.label} chose you as much as you chose it. One more picture: a color of light.` : "One more picture: a color of light.";
-    case "quick": return "Here's what your three pictures are saying about you.";
+    case "game": return `${li ? li.label + " light. Beautiful. " : ""}Now a little game: five moments, four choices each. Pick what you'd truly do, and discover your spirit archetype.`;
+    case "quick": return "Here's what your pictures and your choices are saying about you.";
     case "strengths": return "Let's go deeper. Just tap for now; you'll put things in your own words at the end. What already shines in you?";
     case "recreation": return st.length ? `I'm hearing ${lower(andList(st))}. Those are real gifts. Now, how do you play and rest?` : "Now, how do you play and rest?";
     case "about": return `${rc.length ? `You light up with ${lower(andList(rc))}. ` : ""}I feel like I'm getting to know you, so let's make this personal.`;
@@ -562,7 +657,7 @@ function renderStep(){
   $("stepCount").textContent = `${deep ? "Deeper reading" : "Quick reading"} · ${n} of ${of}`;
   $("progBar").style.width = (deep ? (n / of) : (state.step / QUICK_LAST)) * 100 + "%";
   $("backBtn").style.visibility = state.step ? "visible" : "hidden";
-  $("nextBtn").textContent = st.key === "quick" ? "Go deeper" : st.key === "finish" ? "Create my full reading" : st.key === "light" ? "Reveal my quick reading" : "Continue";
+  $("nextBtn").textContent = st.key === "quick" ? "Go deeper" : st.key === "finish" ? "Create my full reading" : st.key === "game" ? "Reveal my quick reading" : "Continue";
   $("jerr").textContent = "";
   const guide = `<div class="guide"><span class="gorb" aria-hidden="true"></span><p>${esc(guideLine(st.key))}</p></div>`;
   if(st.type === "pick"){
@@ -576,6 +671,9 @@ function renderStep(){
       const r = $("react"); r.hidden = false; r.textContent = pickOf(st.key).react; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
       sparkle(b); snap();
     });
+  } else if(st.key === "game"){
+    body.innerHTML = guide + `<div id="gameHost"></div>`;
+    renderGame($("gameHost"));
   } else if(st.key === "quick"){
     body.innerHTML = guide + renderQuick();
   } else if(st.key === "about"){
@@ -644,9 +742,10 @@ $("jform").addEventListener("submit", e => {
   e.preventDefault();
   const st = STEPS[state.step];
   if(st.type === "pick" && !state.picks[st.key]) return $("jerr").textContent = "Tap the picture that speaks to you first.";
-  if(st.key === "light"){
-    const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light"), q = quickReading();
-    saveRecord("quick", {email:"", name:"", input:`Quick reading from pictures: ${sc.label} / ${cr.label} / ${li.label}`, output:[q.title, ...q.lines, q.affirm, q.ritual].join("\n")});
+  if(st.key === "game"){
+    if(!gameResult() || state.game.reacted) return $("jerr").textContent = "Finish all five scenarios to reveal your archetype first.";
+    const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light"), q = quickReading(), R = gameResult();
+    saveRecord("quick", {email:"", name:"", input:`Quick reading from pictures: ${sc.label} / ${cr.label} / ${li.label} · Spirit game: ${R.name}`, output:[q.title, ...q.lines, q.affirm, q.ritual].join("\n")});
   }
   if(st.key === "finish"){
     const em = state.profile.email.trim();
@@ -691,13 +790,15 @@ function profileText(){
   let t = `Name: ${p.name || "friend"}\nPronouns: ${p.pronouns || "not given"}\nSun sign: ${sg ? `${sg.name} (${sg.el}, ruled by ${sg.planet})` : "unknown"}\n`;
   const sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
   t += `Picture choices: scene "${sc ? sc.label + " (" + sc.el + ")" : "none"}", crystal "${cr ? cr.label : "none"}", light "${li ? li.label + " (" + li.meaning + ")" : "none"}"\n`;
+  const R = gameResult();
+  if(R) t += `Spiritual Select game result: ${R.name} (${R.power}). Choices: ${state.game.answers.map((a,i) => GAME[i].theme + " → " + ARCH[a].name).join("; ")}\n`;
   STEPS.filter(s => s.blanks).forEach(s => { const a = state.ans[s.key];
     t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`;
     s.blanks.forEach((b,i) => t += `${b}… ${a.text[i].trim() || "(left blank)"}\n`); });
   return t;
 }
 
-const READING_PROMPT = data => `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone else. Write an uplifting one-page personal reading from the reflection answers below. Speak directly to the person ("you"), use their name and pronouns if given, affirm all identities and chosen families, and quote or echo their own words where it helps them feel seen. Weave in their three picture choices (the scene they were drawn to, the crystal that caught their eye and their color of light) so the reading feels like a continuation of the conversation.
+const READING_PROMPT = data => `You are the gentle, wise voice of Prism Path, an inclusive mind-body-spirit sanctuary that warmly welcomes LGBTQ+ people and everyone else. Write an uplifting one-page personal reading from the reflection answers below. Speak directly to the person ("you"), use their name and pronouns if given, affirm all identities and chosen families, and quote or echo their own words where it helps them feel seen. Weave in their spirit archetype from the Spiritual Select game and their three picture choices (the scene they were drawn to, the crystal that caught their eye and their color of light) so the reading feels like a continuation of the conversation.
 
 Rules: be encouraging, concrete and practical. Do not diagnose, give medical, psychological or financial advice, or suggest changing any medication; diet ideas are general whole-food suggestions only. Present astrology, crystals and metals as reflective, symbolic tools. If the answers mention self-harm, suicide or crisis, kindly include in "closing" that they can call or text 988 (US) right away.
 
@@ -742,7 +843,7 @@ async function generate(){
 function fallbackReading(){
   const p = state.profile, real = signFor(p.birth), scEl = (pickOf("scene") || {el:"Fire"}).el, sg = real || SIGNS.find(s => s.el === scEl), A = k => state.ans[k];
   const first = arr => arr[0] || null, nm = p.name || "beautiful soul";
-  const str = first(A("strengths").chips) || "your resilience", weak = first(A("weaknesses").chips) || "self-doubt";
+  const str = first(A("strengths").chips) || "Resilience", weak = first(A("weaknesses").chips) || "self-doubt";
   const opp = first(A("opportunities").chips) || "a new beginning", thr = first(A("threats").chips) || "stress";
   const rec = A("recreation").chips.slice(0,3), asp = first(A("aspirations").chips) || "inner peace";
   const elFood = {Fire:["Warm ginger and turmeric tea in the morning","Bright peppers, citrus and leafy greens","A handful of nuts or seeds for steady fire","Plenty of water to balance your heat"],
