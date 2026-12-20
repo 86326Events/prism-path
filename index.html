@@ -253,13 +253,25 @@ nav .links a:hover{color:var(--ink)}
 .xlinks h4{margin:14px 0 6px;font-size:15px}
 .xlinks .chips{margin:0}
 .xlinks .chip{font-size:14px}
+.zod .han{display:block;margin-top:6px;font-size:15px;letter-spacing:.05em;color:var(--soft)}
+.zod .hanbig{display:block;font-size:34px;line-height:1.1;color:var(--acc)}
+.hant{font-size:.6em;color:var(--soft);font-weight:500;letter-spacing:.04em}
+.hanb{font-size:18px;letter-spacing:.05em}
+.hanx{font-size:40px;line-height:1}
+.xscope{padding:14px 16px;border-radius:16px;margin:0 0 14px;background:light-dark(rgba(127,214,255,.16),rgba(127,214,255,.08));border:1px solid var(--line)}
+.xscope h4{margin:0 0 6px}.xscope p{margin:0}
+.lucky{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px}
+.careers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.careers span{padding:6px 12px;border-radius:999px;background:light-dark(rgba(255,226,122,.35),rgba(255,214,107,.12));font-size:14px;font-weight:600}
 .xplay{margin-top:16px;padding:12px 16px;border-radius:16px;background:light-dark(rgba(255,226,122,.3),rgba(255,214,107,.1));font-weight:600}
 </style>
 <section id="elements" class="wrap">
   <h2>The elements that guide your reading</h2>
-  <p class="muted" style="max-width:44em">Everything here is connected. Tap an element or a sign to see who it vibes with, what grows it, its season, colors, crystals and spirit animals, then keep tapping to follow the threads.</p>
+  <p class="muted" style="max-width:44em">Everything here is connected. Tap an element or a sign for today's horoscope, suggested careers and to see who it vibes with, what grows it, its season, colors, crystals and spirit animals, then keep tapping to follow the threads.</p>
   <div class="egrid" id="elemGrid"></div>
   <div class="zod" id="zodGrid"></div>
+  <h3 style="margin-top:34px">Chinese zodiac <span class="hant">生肖</span></h3>
+  <p class="muted" style="margin-top:0">Your animal comes from the year you were born. Tap one for its symbol, today's horoscope, careers and best friends.</p>
+  <div class="zod" id="czGrid"></div>
   <p class="small muted" style="margin-top:14px">Seasons, directions and correspondences differ across traditions; these follow common Western practice and are meant for play and reflection.</p>
 </section>
 <div class="xwrap" id="xwrap" hidden><div class="xpanel" role="dialog" aria-modal="true" aria-labelledby="xTitle" id="xpanel"></div></div>
@@ -920,8 +932,10 @@ function showSign(animate){
   const echoes = [];
   if(sc && sc.el === sg.el) echoes.push(`Your ${lower(sc.label)} was a ${lower(sg.el)} scene. You already knew!`);
   if(cr && lower(cr.id) === lower(sg.crystal)) echoes.push(`And you picked your own birth crystal.`);
+  const [by, bm, bd] = state.profile.birth.split("-").map(Number), cz = by ? czForYear(by) : null;
+  const czLine = cz ? `<br>In the Chinese zodiac you're a <b>${cz.name} ${cz.ch}</b>${bm === 1 || (bm === 2 && bd < 21) ? ` (or ${czForYear(by - 1).name} ${czForYear(by - 1).ch} if you were born before Lunar New Year)` : ""}. Your sign in Chinese is ${CN_NAME[sg.name]}.` : "";
   el.hidden = false;
-  el.innerHTML = `<span class="rglyph glyph">${sg.glyph}</span><div><b>You're a ${esc(sg.name)}!</b><br><span class="muted">${esc(sg.el)} sign, ruled by <span class="glyph">${sg.pglyph}</span> ${esc(sg.planet)}. Your gift is ${esc(sg.gift)}, and your stone is ${esc(sg.crystal.toLowerCase())}.</span>${echoes.length ? `<br><span class="echo">${esc(echoes.join(" "))}</span>` : ""}</div>`;
+  el.innerHTML = `<span class="rglyph glyph">${sg.glyph}</span><div><b>You're a ${esc(sg.name)}!</b><br><span class="muted">${esc(sg.el)} sign, ruled by <span class="glyph">${sg.pglyph}</span> ${esc(sg.planet)}. Your gift is ${esc(sg.gift)}, and your stone is ${esc(sg.crystal.toLowerCase())}.</span>${czLine}${echoes.length ? `<br><span class="echo">${esc(echoes.join(" "))}</span>` : ""}</div>`;
   if(animate){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); sparkle(el); }
 }
 function sparkle(target){
@@ -1169,6 +1183,63 @@ $("askForm").addEventListener("submit", async e => {
 });
 
 /* ---------- Elements section ---------- */
+/* ---------- Careers, Chinese names, Chinese zodiac, daily horoscopes ---------- */
+const CAREERS = {
+  Aries:["Entrepreneur","Firefighter","Personal trainer","Emergency medicine","Sales leader"],
+  Taurus:["Chef","Financial planner","Interior designer","Landscape gardener","Musician"],
+  Gemini:["Journalist","Teacher","Marketing strategist","Podcaster","Translator"],
+  Cancer:["Nurse","Counselor","Social worker","Real estate agent","Early childhood educator"],
+  Leo:["Performer","Creative director","Event planner","Brand ambassador","Executive leader"],
+  Virgo:["Data analyst","Editor","Nutritionist","Accountant","Healthcare administrator"],
+  Libra:["Mediator or lawyer","Fashion designer","Diplomat","HR leader","Wedding planner"],
+  Scorpio:["Psychologist","Investigator","Surgeon","Researcher","Crisis counselor"],
+  Sagittarius:["Travel guide","Professor","Publisher","Outdoor educator","International business"],
+  Capricorn:["Executive","Architect","Engineer","Financial analyst","Project manager"],
+  Aquarius:["Software developer","Inventor","Nonprofit founder","Scientist","Community organizer"],
+  Pisces:["Artist","Music therapist","Photographer","Spiritual coach","Veterinary care"]
+};
+const CN_NAME = {Aries:"白羊座",Taurus:"金牛座",Gemini:"双子座",Cancer:"巨蟹座",Leo:"狮子座",Virgo:"处女座",Libra:"天秤座",Scorpio:"天蝎座",Sagittarius:"射手座",Capricorn:"摩羯座",Aquarius:"水瓶座",Pisces:"双鱼座"};
+const CZ = [
+  {name:"Rat", ch:"鼠", py:"shǔ", el:"Water", yy:"Yang", tag:"Quick-witted, resourceful and always one clever step ahead.", careers:["Entrepreneur","Writer","Strategist","Researcher","Broadcaster"]},
+  {name:"Ox", ch:"牛", py:"niú", el:"Earth", yy:"Yin", tag:"Strong, patient and dependable; the friend who never lets you down.", careers:["Engineer","Farmer","Surgeon","Manager","Craftsperson"]},
+  {name:"Tiger", ch:"虎", py:"hǔ", el:"Wood", yy:"Yang", tag:"Brave, magnetic and born to lead with a big heart.", careers:["Leader","Explorer","Advocate","Athlete","Performer"]},
+  {name:"Rabbit", ch:"兔", py:"tù", el:"Wood", yy:"Yin", tag:"Gentle, elegant and quietly wise, with a gift for peace.", careers:["Designer","Counselor","Teacher","Diplomat","Artist"]},
+  {name:"Dragon", ch:"龙", py:"lóng", el:"Earth", yy:"Yang", tag:"Powerful, lucky and full of fire; the most celebrated sign of all.", careers:["Founder","Director","Inventor","Architect","Public speaker"]},
+  {name:"Snake", ch:"蛇", py:"shé", el:"Fire", yy:"Yin", tag:"Wise, intuitive and mysterious, with a beautiful inner calm.", careers:["Philosopher","Analyst","Psychologist","Scientist","Jeweler"]},
+  {name:"Horse", ch:"马", py:"mǎ", el:"Fire", yy:"Yang", tag:"Free-spirited, energetic and happiest on the move.", careers:["Travel guide","Journalist","Pilot","Sales leader","Coach"]},
+  {name:"Goat", ch:"羊", py:"yáng", el:"Earth", yy:"Yin", tag:"Kind, creative and deeply in tune with beauty.", careers:["Musician","Florist","Nurse","Illustrator","Chef"]},
+  {name:"Monkey", ch:"猴", py:"hóu", el:"Metal", yy:"Yang", tag:"Playful, brilliant and impossible not to love.", careers:["Comedian","Tech innovator","Trader","Inventor","Marketer"]},
+  {name:"Rooster", ch:"鸡", py:"jī", el:"Metal", yy:"Yin", tag:"Confident, honest and beautifully organized.", careers:["Accountant","Stylist","Chef","Editor","Event planner"]},
+  {name:"Dog", ch:"狗", py:"gǒu", el:"Earth", yy:"Yang", tag:"Loyal, fair and protective; a true friend for life.", careers:["Social worker","Lawyer","Veterinarian","Police or rescue","Teacher"]},
+  {name:"Pig", ch:"猪", py:"zhū", el:"Water", yy:"Yin", tag:"Generous, warm and fond of life's good things.", careers:["Hospitality","Doctor","Charity leader","Entertainer","Chef"]}
+];
+const CZ_TRINE = [["Rat","Dragon","Monkey"],["Ox","Snake","Rooster"],["Tiger","Horse","Dog"],["Rabbit","Goat","Pig"]];
+const czByName = n => CZ.find(c => c.name === n);
+const czYears = c => { const i = CZ.indexOf(c), out = []; for(let y = 1948 + i; y <= 2031; y += 12) out.push(y); return out; };
+const czForYear = y => CZ[((y - 1948) % 12 + 12) % 12];
+
+// Today's horoscope: changes every day, the same for everyone with that sign
+const HS = {
+  open:["The Moon nudges you toward rest and reflection today","A bright, social energy surrounds you today","Today favors quiet progress over grand gestures","Something you've been waiting on begins to move today","Your intuition is especially sharp today","Today invites you to say yes to something new","Your heart feels wide open today","A small, happy surprise may find you today","Today is ideal for finishing what you started","Creative energy is flowing your way today","Today asks you to slow down and really listen","A conversation could shift your perspective today","Your confidence is glowing today","Today is a good day to clear space, inside and out"],
+  focus:["In love and friendship, a kind word goes further than you think.","At work, your ideas land better than usual, so share one.","With money, one small mindful choice pays off.","Your body will thank you for extra water and a short walk.","Five minutes of stillness could reset your whole day.","Reach out to someone you've been thinking about.","A tidy space will bring a surprisingly clear mind.","Trust your first instinct on a decision.","Let yourself enjoy something simply because it's beautiful.","Say no to one thing that drains you, kindly but clearly.","A creative hobby wants a little of your time.","Gratitude turns an ordinary moment into a gift."],
+  color:["Rose","Gold","Sky blue","Violet","Emerald","Coral","Silver","Turquoise","Lavender","Sunflower","Pearl white","Peach"],
+  time:["morning","midday","afternoon","evening","golden hour"]
+};
+function todayLabel(){ return new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"}); }
+function todayKey(){ const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function horoscope(name, gift){
+  const r = mkRand(todayKey() + "|" + name), pick = a => a[Math.floor(r() * a.length)];
+  const f1 = pick(HS.focus); let f2 = pick(HS.focus); if(f2 === f1) f2 = HS.focus[(HS.focus.indexOf(f1) + 3) % HS.focus.length];
+  return {text:`${pick(HS.open)}. ${f1} ${f2}${gift ? ` Lean into your ${gift}.` : ""}`, color:pick(HS.color), num:1 + Math.floor(r() * 44), time:pick(HS.time)};
+}
+function scopeHtml(name, gift){
+  const h = horoscope(name, gift);
+  return `<div class="xscope"><h4>Today's horoscope <span class="muted small">· ${esc(todayLabel())}</span></h4><p>${esc(h.text)}</p>
+    <div class="lucky"><span>Lucky color: <b>${esc(h.color)}</b></span><span>Lucky number: <b>${h.num}</b></span><span>Best time: <b>${esc(h.time)}</b></span></div>
+    <p class="small muted" style="margin:6px 0 0">A new horoscope appears each day. For fun and reflection.</p></div>`;
+}
+const careersHtml = list => `<h4>Suggested careers</h4><div class="careers">${list.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
+
 /* ---------- Spirit web explorer ---------- */
 const ELX = {
   Fire:{nick:"The Spark", season:"Summer", dir:"South", time:"High noon", tarot:"Wands", chakra:"Solar plexus", colors:"Gold, red, orange", animal:"Phoenix and lion", sense:"Sight", arch:"spark", friend:"Air", growth:"Water",
@@ -1216,13 +1287,27 @@ function xView(go){
   if(type === "sign"){
     const s = sgn(id), x = SX[id], e = ELX[s.el], op = sgn(OPP[id]);
     const matches = SIGNS.filter(o => o.name !== id && (o.el === s.el || o.el === e.friend));
-    return {color:ELEMS[s.el].c, glyph:s.glyph, title:s.name, sub:`${s.el} sign · ruled by ${s.planet}`, html:`<p class="xvibe">${esc(x.tag)}</p>
-      <div class="xfacts"><div><small>Superpower</small>${esc(x.power)}</div><div><small>Spirit animal</small>${esc(x.animal)}</div><div><small>Color</small>${esc(x.color)}</div><div><small>Ruling planet</small><span class="glyph">${s.pglyph}</span> ${esc(s.planet)}</div><div><small>Crystal</small>${esc(s.crystal)}</div><div><small>Mineral</small>${esc(s.mineral)}</div><div><small>Metal</small>${esc(s.metal)}</div><div><small>Mantra</small>${esc(s.mantra)}</div></div>
+    return {color:ELEMS[s.el].c, glyph:s.glyph, title:s.name, han:CN_NAME[id], sub:`${s.el} sign · ruled by ${s.planet}`, html:`<p class="xvibe">${esc(x.tag)}</p>
+      ${scopeHtml(id, s.gift)}
+      <div class="xfacts"><div><small>Superpower</small>${esc(x.power)}</div><div><small>Spirit animal</small>${esc(x.animal)}</div><div><small>Color</small>${esc(x.color)}</div><div><small>Ruling planet</small><span class="glyph">${s.pglyph}</span> ${esc(s.planet)}</div><div><small>Crystal</small>${esc(s.crystal)}</div><div><small>Mineral</small>${esc(s.mineral)}</div><div><small>Metal</small>${esc(s.metal)}</div><div><small>Mantra</small>${esc(s.mantra)}</div><div><small>Chinese name</small><span class="hanb">${CN_NAME[id]}</span></div></div>
+      ${careersHtml(CAREERS[id])}
       <div class="xlinks"><h4>Element</h4><div class="chips">${link("el:" + s.el, s.el + ", " + e.nick.toLowerCase(), ELEMS[s.el].g)}</div>
       <h4>Soul matches: easy, flowing energy</h4><div class="chips">${matches.map(signLink).join("")}</div>
       <h4>Mirror sign: opposite, magnetic, full of lessons</h4><div class="chips">${signLink(op)}</div>
       <h4>Spirit archetype</h4><div class="chips">${link("arch:" + e.arch, ARCH[e.arch].name, ARCH[e.arch].glyph + VS)}</div></div>
       <div class="xplay"><b>Glow-up tip:</b> ${esc(x.glow)}</div>`};
+  }
+  if(type === "cz"){
+    const c = czByName(id), trine = CZ_TRINE.find(g => g.includes(id)).filter(n => n !== id), opp = CZ[(CZ.indexOf(c) + 6) % 12];
+    const yrs = czYears(c), now = new Date().getFullYear();
+    return {color:"#ff8fb1", glyph:`<span class="hanx">${c.ch}</span>`, title:c.name, han:`${c.ch} · ${c.py}`, sub:`Chinese zodiac · ${c.el} · ${c.yy}`, html:`<p class="xvibe">${esc(c.tag)}</p>
+      ${scopeHtml("cz-" + id, "")}
+      <div class="xfacts"><div><small>Symbol</small><span class="hanb">${c.ch}</span> (${esc(c.py)})</div><div><small>Fixed element</small>${esc(c.el)}</div><div><small>Energy</small>${esc(c.yy)}</div><div><small>${yrs.find(y => y >= now) === now ? "Its year" : "Next year"}</small>${yrs.find(y => y >= now) === now ? now + ", right now!" : (yrs.find(y => y >= now) || "—")}</div></div>
+      <h4>Birth years</h4><p class="small" style="margin:0">${yrs.join(" · ")}</p>
+      <p class="small muted" style="margin:4px 0 0">The Chinese year begins at Lunar New Year (late January to mid-February), so January and early-February birthdays may belong to the year before.</p>
+      ${careersHtml(c.careers)}
+      <div class="xlinks"><h4>Best friends: the same harmony group</h4><div class="chips">${trine.map(n => link("cz:" + n, n + " " + czByName(n).ch)).join("")}</div>
+      <h4>Opposite: a challenging but growing match</h4><div class="chips">${link("cz:" + opp.name, opp.name + " " + opp.ch)}</div></div>`};
   }
   if(type === "arch"){
     const A = ARCH[id], el = A.el;
@@ -1239,7 +1324,7 @@ function xOpen(go, push = true){
   if(push && xStack[xStack.length - 1] !== go) xStack.push(go);
   const panel = $("xpanel");
   panel.innerHTML = `<div class="xtop"><button type="button" id="xBack" ${xStack.length > 1 ? "" : "hidden"}>← Back</button><span></span><button type="button" id="xClose" aria-label="Close">✕</button></div>
-    <div class="xhead"><span class="xbig glyph" style="background:${v.color}">${v.glyph}</span><div><h3 id="xTitle">${esc(v.title)}</h3><p>${esc(v.sub)}</p></div></div>${v.html}`;
+    <div class="xhead"><span class="xbig glyph" style="background:${v.color}">${v.glyph}</span><div><h3 id="xTitle">${esc(v.title)}${v.han ? ` <span class="hant">${esc(v.han)}</span>` : ""}</h3><p>${esc(v.sub)}</p></div></div>${v.html}`;
   $("xwrap").hidden = false; panel.scrollTop = 0;
   panel.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { sparkle(b); xOpen(b.dataset.go); });
   panel.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", xClose));
@@ -1252,8 +1337,9 @@ $("xwrap").addEventListener("click", e => { if(e.target.id === "xwrap") xClose()
 addEventListener("keydown", e => { if(e.key === "Escape" && !$("xwrap").hidden) xClose(); });
 
 $("elemGrid").innerHTML = Object.entries(ELEMS).map(([k,v]) => `<button type="button" class="card ecard" data-go="el:${k}"><span class="glyph" style="color:${v.c}">${v.g}</span><h3>${k}</h3><span class="nick">${esc(ELX[k].nick)}</span><p class="muted" style="margin:4px 0 0">${esc(v.t)}</p><span class="go">Explore its connections →</span></button>`).join("");
-$("zodGrid").innerHTML = SIGNS.map(s => `<button type="button" data-go="sign:${s.name}"><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}<span class="go">See connections →</span></button>`).join("");
-document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
+$("zodGrid").innerHTML = SIGNS.map(s => `<button type="button" data-go="sign:${s.name}"><span class="glyph">${s.glyph}</span><b>${s.name}</b><br><span class="muted">${s.el} · ${s.planet}</span><br>${s.crystal} · ${s.metal}<span class="han">${CN_NAME[s.name]}</span><span class="go">Today's horoscope →</span></button>`).join("");
+$("czGrid").innerHTML = CZ.map(c => `<button type="button" data-go="cz:${c.name}"><span class="hanbig">${c.ch}</span><b>${c.name}</b><br><span class="muted">${c.el} · ${c.yy}</span><br><span class="small">${czYears(c).slice(-3).join(", ")}</span><span class="go">Today's horoscope →</span></button>`).join("");
+document.querySelectorAll("#elemGrid [data-go], #zodGrid [data-go], #czGrid [data-go]").forEach(b => b.onclick = () => { xLast = b; sparkle(b); xOpen(b.dataset.go); });
 
 /* ---------- Donations ---------- */
 const AMTS = [11,22,33,77];
