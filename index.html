@@ -136,6 +136,8 @@ nav .links a:hover{color:var(--ink)}
 .dread{padding:20px;border-radius:20px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.04))}
 .dhead{display:flex;gap:16px;align-items:center;margin-bottom:8px}.dhead h3{margin:0;font-size:30px}
 .dmsg{font-size:18px}
+.soul{display:flex;gap:16px;align-items:center;margin-bottom:12px}.soul h3{margin:0;font-size:30px}
+.soulbars div{grid-template-columns:70px minmax(0,1fr) 44px}.soulbars em{font-style:normal;font-weight:700;font-size:13px;text-align:right}
 .spark{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:16px;transform:translate(-50%,-50%);animation:spark .9s ease-out forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 </style>
@@ -951,7 +953,16 @@ const STEPS = [
  {key:"recreation", name:"Recreation", glyph:"♀", intro:"Play, rest and the things that refill you.",
   chips:["Walking","Dancing","Music","Art","Gardening","Gaming","Reading","Cooking","Yoga","Hiking","Swimming","Nights out"],
   blanks:["I lose track of time when I'm","My body loves to move by"]},
- {key:"about", name:"About you", glyph:"✧"},
+ {key:"values", name:"Values", glyph:"♃", intro:"What matters most to you right now.", tags:"Freedom:A,Security:E,Love:W,Adventure:F,Honesty:A,Family:W,Growth:E,Creativity:F,Peace:W,Justice:A,Loyalty:E,Fun:F"},
+ {key:"emotions", name:"Feelings", glyph:"☽", intro:"The feelings you've felt most this month.", tags:"Joy:F,Calm:E,Anxious:A,Sad:W,Hopeful:A,Tired:E,Grateful:W,Restless:F,Lonely:W,Excited:F,Overwhelmed:A,Content:E"},
+ {key:"bodyfeel", name:"Body", glyph:"♀", intro:"How your body has been feeling lately.", tags:"Energized:F,Tense:A,Rested:E,Achy:E,Strong:F,Sluggish:W,Light:A,Hungry for movement:F,Craving rest:W,Grounded:E,Jittery:A,Tender:W"},
+ {key:"practices", name:"Practices", glyph:"✧", intro:"Spiritual practices that call to you.", tags:"Meditation:A,Prayer:W,Breathwork:A,Yoga:E,Journaling:A,Crystals:E,Tarot:W,Chanting:F,Nature walks:E,Moon rituals:W,Candle rituals:F,Ecstatic dance:F"},
+ {key:"nature", name:"Nature", glyph:"♁", intro:"Where nature feels best to you.", tags:"Ocean:W,Mountains:E,Desert:F,Forest:E,Lakes:W,Open fields:A,Rainstorms:W,Sunshine:F,Stargazing:A,Gardens:E,Windy cliffs:A,Campfires:F"},
+ {key:"mind", name:"Mind", glyph:"☿", intro:"What's been filling your mind.", tags:"Big ideas:A,Worries:A,Plans:E,Daydreams:W,Memories:W,Goals:F,Questions about life:A,Creative projects:F,Other people's needs:W,Money:E,Learning:A,Adventures ahead:F"},
+ {key:"connection", name:"Connection", glyph:"♡", intro:"What you crave in connection.", tags:"Deep talks:A,Physical affection:E,Laughter:F,Being understood:W,Adventure together:F,Quiet company:E,Loyalty:E,Romance:W,New friends:A,Community:F,Space:A,Emotional safety:W"},
+ {key:"purpose", name:"Purpose", glyph:"♄", intro:"What you want from your work and days.", tags:"Meaning:W,Stability:E,Creativity:F,Freedom:A,Recognition:F,Helping others:W,Learning:A,Leadership:F,Balance:E,Flexibility:A,Teamwork:W,Mastery:E"},
+ {key:"create", name:"Creativity", glyph:"♆", intro:"How you love to create.", tags:"Writing:A,Painting:W,Music:W,Cooking:E,Building:E,Dancing:F,Photography:A,Crafts:E,Fashion:F,Gardening:E,Performing:F,Ideas and plans:A"},
+ {key:"release", name:"Release", glyph:"♇", intro:"What you're ready to let go of.", tags:"Fear:W,Guilt:W,Perfectionism:E,Old hurts:W,Comparison:A,Self-doubt:A,Control:E,Anger:F,Burnout:F,People-pleasing:W,Overthinking:A,Clutter:E"},
  {key:"weaknesses", name:"Weaknesses", glyph:"♄", intro:"Your growing edges, held without judgment.",
   chips:["Overthinking","Procrastination","People-pleasing","Self-criticism","Impatience","Avoiding conflict","Low energy","Perfectionism","Scattered focus","Trouble resting"],
   blanks:["The habit that drains me most is","When I fall short, my inner voice says"]},
@@ -967,11 +978,16 @@ const STEPS = [
  {key:"family", name:"Family", glyph:"☽", intro:"Your roots and your chosen circle.",
   chips:["Close family","Chosen family","Partner","Children","Pets","Distant family","Healing old wounds","Caring for a parent","Friends are family","Seeking my people"],
   blanks:["My family, by birth or by choice, is","From the people closest to me, I need more"]},
+ {key:"reveal", name:"Your soul signature"},
  {key:"finish", name:"Last step"}
 ];
-const QUICK_LAST = 4; // index of the quick reading step
+const QUICK_LAST = 4;
+// every tap answer leans toward an element; used for the soul signature reveal
+const EL_CODE = {F:"Fire", E:"Earth", A:"Air", W:"Water"}, CHIP_EL = {};
+["strengths","recreation","weaknesses","opportunities","threats","aspirations","family"].forEach((k,i) => "Empathy:W,Creativity:F,Resilience:E,Humor:F,Leadership:F,Loyalty:E,Intuition:W,Hard work:E,Curiosity:A,Adaptability:A|Walking:E,Dancing:F,Music:W,Art:W,Gardening:E,Gaming:A,Reading:A,Cooking:E,Yoga:E,Hiking:F,Swimming:W,Nights out:F|Overthinking:A,Procrastination:E,People-pleasing:W,Self-criticism:W,Impatience:F,Avoiding conflict:W,Low energy:E,Perfectionism:E,Scattered focus:A,Trouble resting:F|New career path:F,Learning a skill:A,Community:W,Creative project:F,Moving:A,Healing a relationship:W,Spiritual practice:W,Better health:E,Travel:A,Starting a business:E|Stress at work:E,Money worries:E,Loneliness:W,Unsupportive people:W,Poor sleep:E,Screen overload:A,Health concerns:E,Discrimination:F,Burnout:F,Uncertainty:A|Inner peace:W,Love:W,Purpose:F,Financial freedom:E,Creative success:F,Better health:E,Spiritual awakening:A,Confidence:F,Adventure:A,Service:W|Close family:E,Chosen family:W,Partner:W,Children:E,Pets:E,Distant family:A,Healing old wounds:W,Caring for a parent:E,Friends are family:A,Seeking my people:F".split("|")[i].split(",").forEach(x => { const [l,c] = x.split(":"); CHIP_EL[k + "|" + l] = EL_CODE[c]; }));
+STEPS.forEach(s => { if(s.tags){ s.chips = s.tags.split(",").map(x => { const [l,c] = x.split(":"); CHIP_EL[s.key + "|" + l] = EL_CODE[c]; return l; }); } }); // index of the quick reading step
 let state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words:{}, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
-STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
+STEPS.forEach(s => { if(s.chips) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; });
 
 const pickOf = k => PICKS[k].find(o => o.id === state.picks[k]) || null;
 const chipsOf = k => (state.ans[k] && state.ans[k].chips) || [];
@@ -1017,6 +1033,16 @@ function renderQuick(){
     <div class="deeper"><b>Want the full reading?</b> A few taps and some fill-in-the-blank sentences unlock a longer reading with your sign, crystals and metals, food for body and spirit, step-by-step guidance and your own mandala with hidden suns.</div>`;
 }
 
+function soulSignature(){
+  const n = {Fire:0, Earth:0, Air:0, Water:0}; let total = 0;
+  STEPS.filter(s => s.chips).forEach(s => chipsOf(s.key).forEach(c => { const e = CHIP_EL[s.key + "|" + c]; if(e){ n[e]++; total++; } }));
+  if(total < 3) return null;
+  const sc = pickOf("scene"), order = ["Fire","Earth","Air","Water"];
+  const dom = [...order].sort((a,b) => n[b] - n[a] || (sc && b === sc.el) - (sc && a === sc.el))[0];
+  const low = [...order].sort((a,b) => n[a] - n[b])[0];
+  const pct = {}; let sum = 0; order.forEach(k => { pct[k] = Math.round(n[k] / total * 100); sum += pct[k]; }); pct[dom] += 100 - sum;
+  return {n, pct, dom, low, total};
+}
 /* The guide's side of the back-and-forth */
 function guideLine(key){
   const nm = state.profile.name.trim(), sg = signFor(state.profile.birth);
@@ -1038,9 +1064,12 @@ function guideLine(key){
     case "threats": return op ? `${op}. I love that for you. Now, what's trying to dim your light?` : "Now, what's trying to dim your light?";
     case "aspirations": return th ? `Naming ${lower(th)} takes away some of its power. Let's dream now.` : "Naming what drains you takes away some of its power. Let's dream now.";
     case "family": return as ? `${as}. Hold that picture close. Now, your people.` : "Hold that dream close. Now, your people.";
+    case "reveal": return "Thank you for every tap. Your choices form a pattern, and here it is.";
     case "finish": return "Thank you for your honesty. One last thing, and it's completely optional.";
   }
-  return "";
+  const stp = STEPS.find(s => s.key === key), prev = STEPS[STEPS.indexOf(stp) - 1];
+  const pc = prev && prev.chips ? chipsOf(prev.key)[0] : null;
+  return stp && stp.intro ? `${pc ? `You tapped “${lower(pc)}.” Thank you for sharing. ` : ""}Next: ${lower(stp.intro)}` : "";
 }
 
 function renderStep(){
@@ -1081,6 +1110,22 @@ function renderStep(){
     const bind = (id,k) => $(id).addEventListener("input", e => { state.profile[k] = e.target.value; snap(); if(k === "birth") showSign(true); });
     bind("pName","name"); bind("pPron","pronouns"); bind("pBirth","birth");
     showSign(false);
+  } else if(st.key === "reveal"){
+    const SS = soulSignature();
+    if(!SS){ body.innerHTML = guide + `<p>Tap a few answers in the earlier steps to reveal your soul signature. Use Back to return.</p>`; }
+    else {
+      const x = ELX[SS.dom], E = ELEMS[SS.dom], L = ELX[SS.low];
+      const themes = [["What lights you up", [...chipsOf("recreation"), ...chipsOf("create")]], ["What you value most", chipsOf("values")], ["What you're calling in", [...chipsOf("aspirations"), ...chipsOf("connection")]], ["What you're ready to release", chipsOf("release")]].filter(([,a]) => a.length);
+      body.innerHTML = guide + `<div class="soul pop"><span class="xbig glyph" style="background:${E.c}">${E.g}</span>
+        <div><p class="small muted" style="margin:0">Your soul signature</p><h3>A ${lower(SS.dom)} soul, ${esc(x.nick.toLowerCase())}</h3><p class="xvibe" style="margin:4px 0 0">${esc(x.vibe)}</p></div></div>
+        <div class="gbars soulbars">${["Fire","Earth","Air","Water"].map(k => `<div><span>${k}</span><b style="width:${Math.max(SS.pct[k],2)}%;background:${ELEMS[k].c}"></b><em>${SS.pct[k]}%</em></div>`).join("")}</div>
+        <div class="xfacts" style="margin-top:14px"><div><small>Spirit animals</small>${esc(x.animal)}</div><div><small>Soul colors</small>${esc(x.colors)}</div><div><small>Your season</small>${esc(x.season)}</div><div><small>Energy center</small>${esc(x.chakra)}</div></div>
+        ${themes.map(([h,a]) => `<p><b>${h}:</b> ${esc(andList(a.slice(0,4)).toLowerCase())}</p>`).join("")}
+        <div class="xgoal"><h4>Your growth element: ${SS.low}</h4><p>Your taps hold the least ${lower(SS.low)} energy, ${esc(L.nick.toLowerCase())}. Inviting a little more of it will bring balance. ${esc(L.play)}</p></div>
+        <p><button type="button" class="btn ghost" id="soulMore">Explore ${SS.dom}'s connections</button></p>`;
+      $("soulMore").onclick = e => { xLast = e.currentTarget; xOpen("el:" + SS.dom); };
+      sparkle(body.querySelector(".soul .xbig"));
+    }
   } else if(st.key === "finish"){
     const p = state.profile, sg = signFor(p.birth), sc = pickOf("scene"), cr = pickOf("crystal"), li = pickOf("light");
     const chosen = [sc && sc.art, cr && cr.art, li && li.art].filter(Boolean).map(a => `<div class="mini">${a}</div>`).join("");
@@ -1132,7 +1177,7 @@ const goTo = n => { state.step = n; renderStep(); snap(); $("journey").scrollInt
 $("restartBtn").onclick = () => {
   const words = state.words;
   state = {step:0, profile:{email:"",name:"",pronouns:"",birth:"",consent:false}, ans:{}, picks:{}, words, game:{answers:[], reacted:false, deep:{on:false, answers:[], choices:[], reacted:false, pick:null}}};
-  STEPS.forEach(s => { if(s.blanks) state.ans[s.key] = {chips:[], text:s.blanks.map(() => "")}; });
+  STEPS.forEach(s => { if(s.chips) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; });
   $("readingSec").hidden = true; goTo(0);
 };
 $("backBtn").onclick = () => { if(state.step) goTo(state.step - 1); };
@@ -1195,7 +1240,9 @@ function profileText(){
   if(R) t += `Spiritual Select game result: ${R.name} (${R.power}). Choices: ${state.game.answers.map((a,i) => GAME[i].theme + " → " + ARCH[a].name).join("; ")}\n`;
   const DR = deepReading();
   if(DR) t += `Deeper journey: ${DR.reflection} Their deeper reading was "${DR.title}": ${DR.message}\n`;
-  STEPS.filter(s => s.blanks).forEach(s => { const a = state.ans[s.key];
+  const SS = soulSignature();
+  if(SS) t += `Soul signature from their taps: soul element ${SS.dom} (${SS.pct[SS.dom]}%), growth element ${SS.low}.\n`;
+  STEPS.filter(s => s.chips).forEach(s => { const a = state.ans[s.key];
     t += `\n${s.name.toUpperCase()}\nSelected: ${a.chips.join(", ") || "none"}\n`; });
   return t;
 }
@@ -1668,7 +1715,7 @@ addEventListener("hashchange", () => { if(location.hash === "#keeper") loadKeepe
 $("heroArt").innerHTML = drawArt("prism path · light for all").svg;
 function snap(){ try{ window.claude?.hot?.snapshot?.(() => state); }catch{} }
 function start(d){
-  if(d && d.profile && d.ans){ state = {...state, ...d}; }
+  if(d && d.profile && d.ans){ state = {...state, ...d}; STEPS.forEach(s => { if(s.chips && !state.ans[s.key]) state.ans[s.key] = {chips:[], text:(s.blanks || []).map(() => "")}; }); if(state.step >= STEPS.length) state.step = 0; }
   renderStep();
   if(state.words) for(const [id, v] of Object.entries(state.words)) if($(id)) $(id).value = v;
 }
